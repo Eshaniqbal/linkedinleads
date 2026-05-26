@@ -1,64 +1,321 @@
-import Image from "next/image";
+'use client';
+
+import { useState, useEffect, useMemo } from 'react';
+import Papa from 'papaparse';
+import { processLeads, type Lead } from '@/lib/parseLeads';
+import StatCard from '@/components/StatCard';
+import CategoryChart from '@/components/CategoryChart';
+import AssigneeChart from '@/components/AssigneeChart';
+import ActionedByChart from '@/components/ActionedByChart';
+import DiagnosticsPanel from '@/components/DiagnosticsPanel';
+import CompanyChart from '@/components/CompanyChart';
+import RegionChart from '@/components/RegionChart';
+import LinkedInPanel from '@/components/LinkedInPanel';
+import LeadsTable from '@/components/LeadsTable';
+import Navbar from '@/components/Navbar';
+import LoadingScreen from '@/components/LoadingScreen';
 
 export default function Home() {
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('overview');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterAssignee, setFilterAssignee] = useState('all');
+  const [filterCategory, setFilterCategory] = useState('all');
+
+  useEffect(() => {
+    fetch('/leads.csv')
+      .then(r => r.text())
+      .then(csv => {
+        const result = Papa.parse(csv, {
+          header: true,
+          skipEmptyLines: true,
+          transformHeader: (h: string) => h.trim(),
+        });
+        const data: Lead[] = (result.data as Record<string, string>[]).map(row => ({
+          company: row['company'] || '',
+          name: row['Name'] || '',
+          title: row['Title'] || '',
+          profile: row['profile'] || '',
+          role_category: row['role_category'] || '',
+          region: row['region'] || '',
+          action: row['ACTION'] || '',
+          actioned_by: row['ACTIONED BY'] || '',
+          assigned_to: row['ASSIGNED TO'] || '',
+        }));
+        setLeads(data);
+        setLoading(false);
+      });
+  }, []);
+
+  const handleUpdateLead = async (rowIndex: number, field: 'action' | 'actioned_by' | 'assigned_to', value: string) => {
+    // Optimistic Update
+    setLeads(prev => {
+      const next = [...prev];
+      next[rowIndex] = { ...next[rowIndex], [field]: value };
+      return next;
+    });
+
+    const apiField = field === 'action' ? 'ACTION'
+      : field === 'actioned_by' ? 'ACTIONED BY'
+      : 'ASSIGNED TO';
+
+    try {
+      await fetch('/api/update-lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rowIndex, field: apiField, value }),
+      });
+    } catch (err) {
+      console.error('Failed to update lead row:', err);
+    }
+  };
+
+  const processed = useMemo(() => leads.length ? processLeads(leads) : null, [leads]);
+
+  const filteredLeads = useMemo(() => {
+    return leads.map((l, i) => ({ ...l, _rowIndex: i })).filter(l => {
+      const q = searchQuery.toLowerCase();
+      return (!q || l.name.toLowerCase().includes(q) || l.company.toLowerCase().includes(q) || l.title.toLowerCase().includes(q))
+        && (filterAssignee === 'all' || l.assigned_to === filterAssignee)
+        && (filterCategory === 'all' || l.role_category === filterCategory);
+    });
+  }, [leads, searchQuery, filterAssignee, filterCategory]);
+
+  if (loading) return <LoadingScreen />;
+  if (!processed) return null;
+
+  const { stats, categoryBreakdown, assigneeStats, actionedByStats, topCompanies, regionData } = processed;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div style={{ 
+      minHeight: '100vh', 
+      background: '#04080F', 
+      fontFamily: "'Plus Jakarta Sans', sans-serif", 
+      position: 'relative',
+      paddingBottom: 80 
+    }}>
+
+      {/* Cyberpunk Neon ambient glows */}
+      <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 0 }}>
+        <div style={{ 
+          position: 'absolute', 
+          top: '-15%', 
+          left: '15%', 
+          width: 700, 
+          height: 700, 
+          borderRadius: '50%', 
+          background: 'radial-gradient(circle, rgba(0, 163, 255, 0.05) 0%, transparent 70%)',
+          filter: 'blur(30px)'
+        }} />
+        <div style={{ 
+          position: 'absolute', 
+          bottom: '5%', 
+          right: '5%', 
+          width: 600, 
+          height: 600, 
+          borderRadius: '50%', 
+          background: 'radial-gradient(circle, rgba(181, 95, 230, 0.04) 0%, transparent 70%)',
+          filter: 'blur(30px)'
+        }} />
+        <div style={{ 
+          position: 'absolute', 
+          top: '40%', 
+          left: '50%', 
+          width: 500, 
+          height: 500, 
+          borderRadius: '50%', 
+          background: 'radial-gradient(circle, rgba(0, 229, 163, 0.02) 0%, transparent 70%)',
+          filter: 'blur(30px)'
+        }} />
+      </div>
+
+      {/* Glassmorphic Navbar */}
+      <Navbar activeTab={activeTab} setActiveTab={setActiveTab} totalLeads={stats.totalLeads} />
+
+      <main style={{ 
+        maxWidth: 1536, 
+        margin: '0 auto', 
+        padding: '112px 24px 48px', 
+        position: 'relative', 
+        zIndex: 1 
+      }}>
+
+        {/* Dynamic Header Panel */}
+        <div style={{ 
+          marginBottom: 32,
+          background: 'rgba(11, 22, 40, 0.4)',
+          backdropFilter: 'blur(20px)',
+          border: '1px solid rgba(255, 255, 255, 0.04)',
+          padding: '24px 32px',
+          borderRadius: 20,
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 20,
+          boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
+        }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+              <div style={{ 
+                width: 8, 
+                height: 8, 
+                borderRadius: '50%', 
+                background: '#00E5A3',
+                boxShadow: '0 0 10px #00E5A3',
+              }} />
+              <span style={{ 
+                fontSize: 10, 
+                fontWeight: 800, 
+                letterSpacing: '0.15em', 
+                color: '#6F8094', 
+                textTransform: 'uppercase' 
+              }}>
+                OS MONITOR ACTIVE
+              </span>
+            </div>
+            
+            <h1 style={{
+              fontSize: 32, 
+              fontWeight: 800, 
+              lineHeight: 1.1, 
+              marginBottom: 4,
+              fontFamily: "'Space Grotesk', sans-serif",
+              letterSpacing: '-0.02em',
+              background: 'linear-gradient(135deg, #00A3FF, #B55FE6)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+            }}>
+              Prospects Hub
+            </h1>
+            
+            <p style={{ fontSize: 13, color: '#A0AEC0', fontWeight: 500 }}>
+              Real-time monitoring tool parsing <span style={{ color: '#ffffff', fontWeight: 700 }}>{stats.totalLeads.toLocaleString()}</span> leads inside <span style={{ color: '#00A3FF', fontWeight: 700 }}>{stats.uniqueCompanies.toLocaleString()}</span> target company boards.
+            </p>
+          </div>
+
+          {/* Quick Metrics Caps */}
+          <div style={{ display: 'flex', gap: 12 }}>
+            <div style={{
+              padding: '10px 20px',
+              borderRadius: 12,
+              background: 'rgba(0, 0, 0, 0.2)',
+              border: '1px solid rgba(255,255,255,0.03)',
+              textAlign: 'center',
+              minWidth: 110,
+            }}>
+              <div style={{ fontSize: 18, fontWeight: 800, color: '#00A3FF', fontFamily: "'Space Grotesk', sans-serif" }}>
+                {stats.uniqueCompanies.toLocaleString()}
+              </div>
+              <div style={{ fontSize: 8, color: '#6F8094', letterSpacing: '0.08em', fontWeight: 800, marginTop: 2 }}>COMPANIES</div>
+            </div>
+            <div style={{
+              padding: '10px 20px',
+              borderRadius: 12,
+              background: 'rgba(0, 0, 0, 0.2)',
+              border: '1px solid rgba(255,255,255,0.03)',
+              textAlign: 'center',
+              minWidth: 110,
+            }}>
+              <div style={{ fontSize: 18, fontWeight: 800, color: '#00E5A3', fontFamily: "'Space Grotesk', sans-serif" }}>
+                {stats.actioned.toLocaleString()}
+              </div>
+              <div style={{ fontSize: 8, color: '#6F8094', letterSpacing: '0.08em', fontWeight: 800, marginTop: 2 }}>ACTIONED</div>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+
+        {/* ── OVERVIEW VIEW ── */}
+        {activeTab === 'overview' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+
+            {/* Stat Row */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 20 }}>
+              <StatCard title="Total Leads" value={stats.totalLeads.toLocaleString()} icon="👥" subtitle="Target database contacts" index={0} accent="#00A3FF" />
+              <StatCard title="Unique Companies" value={stats.uniqueCompanies.toLocaleString()} icon="🏢" subtitle="Target organization accounts" index={1} accent="#B55FE6" />
+              <StatCard title="Validated URLs" value={stats.validProfiles.toLocaleString()} icon="🔗" subtitle="Active LinkedIn links mapped" index={2} accent="#00E5A3" />
+              <StatCard title="Total Actioned" value={stats.actioned.toLocaleString()} icon="✅" subtitle="Prospects assigned an action" index={3} accent="#FFB800" />
+              <StatCard title="Connect Signals" value={stats.connectCTA.toLocaleString()} icon="🤝" subtitle="Direct outreach potential" index={4} accent="#FF5B84" />
+              <StatCard title="Follow Signals" value={stats.followCTA.toLocaleString()} icon="★" subtitle="Followers engagement potential" index={5} accent="#00F0FF" />
+            </div>
+
+            {/* Charts Row 1: Demographics & Ownership */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(460px, 1fr))', gap: 24 }}>
+              <CategoryChart data={categoryBreakdown} />
+              <AssigneeChart data={assigneeStats} />
+            </div>
+
+            {/* Charts Row 2: Outreach Execution & Diagnostics */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(460px, 1fr))', gap: 24 }}>
+              <ActionedByChart data={actionedByStats} />
+              <DiagnosticsPanel 
+                missingProfile={stats.missingProfile} 
+                notInterested={stats.notInterested} 
+                noAssignee={stats.noAssignee} 
+                pendingOutreach={stats.pendingOutreach}
+                totalLeads={stats.totalLeads}
+              />
+            </div>
+
+            {/* Charts Row 3: Company Splits & Regions */}
+            <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 24, alignItems: 'start', flexWrap: 'wrap' }}>
+              <CompanyChart data={topCompanies} />
+              <RegionChart data={regionData} />
+            </div>
+
+            {/* LinkedIn Analysis Panel */}
+            <LinkedInPanel
+              connectCTA={stats.connectCTA}
+              followCTA={stats.followCTA}
+              otherCTA={stats.otherCTA}
+              validProfiles={stats.validProfiles}
+              totalLeads={stats.totalLeads}
+              assigneeStats={assigneeStats}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+          </div>
+        )}
+
+        {/* ── LEADS VIEW ── */}
+        {activeTab === 'leads' && (
+          <LeadsTable
+            leads={filteredLeads as (Lead & { _rowIndex: number })[]}
+            allLeads={leads}
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            filterAssignee={filterAssignee}
+            setFilterAssignee={setFilterAssignee}
+            filterCategory={filterCategory}
+            setFilterCategory={setFilterCategory}
+            assigneeStats={assigneeStats}
+            categoryBreakdown={categoryBreakdown}
+            onUpdateLead={handleUpdateLead}
+          />
+        )}
+
+        {/* ── ANALYTICS VIEW ── */}
+        {activeTab === 'analytics' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(460px, 1fr))', gap: 24 }}>
+              <CategoryChart data={categoryBreakdown} />
+              <RegionChart data={regionData} />
+            </div>
+            
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(460px, 1fr))', gap: 24 }}>
+              <ActionedByChart data={actionedByStats} />
+              <DiagnosticsPanel 
+                missingProfile={stats.missingProfile} 
+                notInterested={stats.notInterested} 
+                noAssignee={stats.noAssignee} 
+                pendingOutreach={stats.pendingOutreach}
+                totalLeads={stats.totalLeads}
+              />
+            </div>
+
+            <AssigneeChart data={assigneeStats} showDetails />
+            <CompanyChart data={topCompanies} showAll />
+          </div>
+        )}
       </main>
     </div>
   );

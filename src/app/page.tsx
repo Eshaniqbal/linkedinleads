@@ -96,47 +96,13 @@ export default function Home() {
   return (
     <div style={{ 
       minHeight: '100vh', 
-      background: '#06080E', 
+      background: '#FCFCF9', 
       fontFamily: "'Plus Jakarta Sans', sans-serif", 
       position: 'relative',
       paddingBottom: 80 
     }}>
 
-      {/* Cyberpunk Neon ambient glows */}
-      <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 0 }}>
-        <div style={{ 
-          position: 'absolute', 
-          top: '-15%', 
-          left: '15%', 
-          width: 700, 
-          height: 700, 
-          borderRadius: '50%', 
-          background: 'radial-gradient(circle, rgba(0, 163, 255, 0.04) 0%, transparent 70%)',
-          filter: 'blur(30px)'
-        }} />
-        <div style={{ 
-          position: 'absolute', 
-          bottom: '5%', 
-          right: '5%', 
-          width: 600, 
-          height: 600, 
-          borderRadius: '50%', 
-          background: 'radial-gradient(circle, rgba(181, 95, 230, 0.03) 0%, transparent 70%)',
-          filter: 'blur(30px)'
-        }} />
-        <div style={{ 
-          position: 'absolute', 
-          top: '40%', 
-          left: '50%', 
-          width: 500, 
-          height: 500, 
-          borderRadius: '50%', 
-          background: 'radial-gradient(circle, rgba(0, 229, 163, 0.02) 0%, transparent 70%)',
-          filter: 'blur(30px)'
-        }} />
-      </div>
-
-      {/* Glassmorphic Navbar */}
+      {/* Glassmorphic Navbar replaced with Stark Neobrutalist Navbar */}
       <Navbar activeTab={activeTab} setActiveTab={setActiveTab} totalLeads={stats.totalLeads} />
 
       <main style={{ 
@@ -147,19 +113,20 @@ export default function Home() {
         zIndex: 1 
       }}>
 
-        {/* Dynamic Header Panel */}
+        {/* Neobrutalist Stark Header Panel */}
         <div 
-          className="glass-panel"
           style={{ 
             marginBottom: 32,
             padding: '24px 32px',
-            borderRadius: 20,
+            background: '#FFFFFF',
+            border: '2.5px solid #000000',
+            borderRadius: 0,
+            boxShadow: '5px 5px 0px #000000',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             flexWrap: 'wrap',
             gap: 20,
-            border: '1px solid rgba(255, 255, 255, 0.03)',
           }}
         >
           <div>
@@ -167,15 +134,16 @@ export default function Home() {
               <div style={{ 
                 width: 8, 
                 height: 8, 
-                borderRadius: '50%', 
-                background: '#00E5A3',
-                boxShadow: '0 0 10px #00E5A3',
+                borderRadius: 0, 
+                background: '#00CC66',
+                border: '1.5px solid #000000',
+                boxShadow: '1.5px 1.5px 0px #000000',
               }} />
               <span style={{ 
                 fontSize: 10, 
-                fontWeight: 800, 
-                letterSpacing: '0.15em', 
-                color: '#6F8094', 
+                fontWeight: 900, 
+                letterSpacing: '0.12em', 
+                color: '#000000', 
                 textTransform: 'uppercase' 
               }}>
                 OS MONITOR ACTIVE
@@ -184,66 +152,67 @@ export default function Home() {
             
             <h1 style={{
               fontSize: 32, 
-              fontWeight: 800, 
+              fontWeight: 900, 
               lineHeight: 1.1, 
               marginBottom: 4,
               fontFamily: "'Space Grotesk', sans-serif",
               letterSpacing: '-0.02em',
-              background: 'linear-gradient(135deg, #00A3FF, #B55FE6)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
+              color: '#000000',
             }}>
               Prospects Hub
             </h1>
             
-            <p style={{ fontSize: 13, color: '#A0AEC0', fontWeight: 500, marginBottom: 12 }}>
-              Real-time monitoring tool parsing <span style={{ color: '#ffffff', fontWeight: 700 }}>{stats.totalLeads.toLocaleString()}</span> leads inside <span style={{ color: '#00A3FF', fontWeight: 700 }}>{stats.uniqueCompanies.toLocaleString()}</span> target company boards.
+            <p style={{ fontSize: 13, color: '#4A4A4A', fontWeight: 700, marginBottom: 12 }}>
+              Real-time monitoring tool parsing <span style={{ color: '#000000', fontWeight: 900 }}>{stats.totalLeads.toLocaleString()}</span> leads inside <span style={{ color: '#3366FF', fontWeight: 900 }}>{stats.uniqueCompanies.toLocaleString()}</span> target company boards.
             </p>
 
             {/* Actioned By Leaders List */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 16 }}>
-              <span style={{ fontSize: 9, fontWeight: 800, color: '#6F8094', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
+              <span style={{ fontSize: 9, fontWeight: 900, color: '#000000', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
                 Outreach Operators:
               </span>
               {actionedByStats.length === 0 ? (
-                <span style={{ fontSize: 11, color: '#4A5D75', fontWeight: 600 }}>No actions logged yet</span>
+                <span style={{ fontSize: 11, color: '#4A4A4A', fontWeight: 700 }}>No actions logged yet</span>
               ) : (
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                   {actionedByStats.map((user, idx) => {
-                    const colors = ['#00A3FF', '#B55FE6', '#00E5A3', '#FFB800', '#FF5B84', '#00F0FF', '#EF4444'];
+                    const colors = ['#3366FF', '#9933FF', '#00CC66', '#FFD200', '#FF3366', '#FF7D00', '#EF4444'];
                     const color = colors[idx % colors.length];
                     return (
                       <div key={user.name} style={{
                         display: 'flex',
                         alignItems: 'center',
                         gap: 8,
-                        background: 'rgba(255,255,255,0.02)',
-                        border: '1px solid rgba(255,255,255,0.04)',
+                        background: '#FFFFFF',
+                        border: '2px solid #000000',
+                        boxShadow: '2px 2px 0px #000000',
                         padding: '6px 12px',
-                        borderRadius: 10,
+                        borderRadius: 0,
                       }}>
                         <div style={{
                           width: 18,
                           height: 18,
-                          borderRadius: '50%',
                           background: color,
+                          border: '1.5px solid #000000',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                           fontSize: 10,
-                          fontWeight: 800,
+                          fontWeight: 900,
                           color: '#ffffff',
                         }}>
                           {user.name.charAt(0).toUpperCase()}
                         </div>
-                        <span style={{ fontSize: 12, fontWeight: 700, color: '#ffffff' }}>{user.name}</span>
+                        <span style={{ fontSize: 12, fontWeight: 800, color: '#000000' }}>{user.name}</span>
                         <span style={{ 
                           fontSize: 11, 
-                          fontWeight: 800, 
-                          color: color, 
-                          background: `${color}15`, 
+                          fontWeight: 900, 
+                          color: '#000000', 
+                          background: '#FCFCF9', 
+                          border: '1.5px solid #000000',
                           padding: '2px 8px',
-                          borderRadius: 6,
+                          borderRadius: 0,
+                          boxShadow: '1px 1px 0px #000000',
                           fontFamily: "'Space Grotesk', sans-serif" 
                         }}>{user.total.toLocaleString()}</span>
                       </div>
@@ -258,29 +227,31 @@ export default function Home() {
           <div style={{ display: 'flex', gap: 12 }}>
             <div style={{
               padding: '10px 20px',
-              borderRadius: 12,
-              background: 'rgba(0, 0, 0, 0.3)',
-              border: '1px solid rgba(255,255,255,0.04)',
+              borderRadius: 0,
+              background: '#FFFFFF',
+              border: '2px solid #000000',
+              boxShadow: '3px 3px 0px #000000',
               textAlign: 'center',
               minWidth: 110,
             }}>
-              <div style={{ fontSize: 18, fontWeight: 800, color: '#00A3FF', fontFamily: "'Space Grotesk', sans-serif" }}>
+              <div style={{ fontSize: 18, fontWeight: 900, color: '#3366FF', fontFamily: "'Space Grotesk', sans-serif" }}>
                 {stats.uniqueCompanies.toLocaleString()}
               </div>
-              <div style={{ fontSize: 8, color: '#6F8094', letterSpacing: '0.08em', fontWeight: 800, marginTop: 2 }}>COMPANIES</div>
+              <div style={{ fontSize: 8, color: '#4A4A4A', letterSpacing: '0.08em', fontWeight: 800, marginTop: 2 }}>COMPANIES</div>
             </div>
             <div style={{
               padding: '10px 20px',
-              borderRadius: 12,
-              background: 'rgba(0, 0, 0, 0.3)',
-              border: '1px solid rgba(255,255,255,0.04)',
+              borderRadius: 0,
+              background: '#FFFFFF',
+              border: '2px solid #000000',
+              boxShadow: '3px 3px 0px #000000',
               textAlign: 'center',
               minWidth: 110,
             }}>
-              <div style={{ fontSize: 18, fontWeight: 800, color: '#00E5A3', fontFamily: "'Space Grotesk', sans-serif" }}>
+              <div style={{ fontSize: 18, fontWeight: 900, color: '#00CC66', fontFamily: "'Space Grotesk', sans-serif" }}>
                 {stats.actioned.toLocaleString()}
               </div>
-              <div style={{ fontSize: 8, color: '#6F8094', letterSpacing: '0.08em', fontWeight: 800, marginTop: 2 }}>ACTIONED</div>
+              <div style={{ fontSize: 8, color: '#4A4A4A', letterSpacing: '0.08em', fontWeight: 800, marginTop: 2 }}>ACTIONED</div>
             </div>
           </div>
         </div>
@@ -291,12 +262,12 @@ export default function Home() {
 
             {/* Stat Row */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 20 }}>
-              <StatCard title="Total Leads" value={stats.totalLeads.toLocaleString()} icon="👥" subtitle="Target database contacts" index={0} accent="#00A3FF" />
-              <StatCard title="Unique Companies" value={stats.uniqueCompanies.toLocaleString()} icon="🏢" subtitle="Target organization accounts" index={1} accent="#B55FE6" />
-              <StatCard title="Validated URLs" value={stats.validProfiles.toLocaleString()} icon="🔗" subtitle="Active LinkedIn links mapped" index={2} accent="#00E5A3" />
-              <StatCard title="Total Actioned" value={stats.actioned.toLocaleString()} icon="✅" subtitle="Prospects assigned an action" index={3} accent="#FFB800" />
-              <StatCard title="Connect Signals" value={stats.connectCTA.toLocaleString()} icon="🤝" subtitle="Direct outreach potential" index={4} accent="#FF5B84" />
-              <StatCard title="Follow Signals" value={stats.followCTA.toLocaleString()} icon="★" subtitle="Followers engagement potential" index={5} accent="#00F0FF" />
+              <StatCard title="Total Leads" value={stats.totalLeads.toLocaleString()} icon="👥" subtitle="Target database contacts" index={0} accent="#3366FF" />
+              <StatCard title="Unique Companies" value={stats.uniqueCompanies.toLocaleString()} icon="🏢" subtitle="Target organization accounts" index={1} accent="#9933FF" />
+              <StatCard title="Validated URLs" value={stats.validProfiles.toLocaleString()} icon="🔗" subtitle="Active LinkedIn links mapped" index={2} accent="#00CC66" />
+              <StatCard title="Total Actioned" value={stats.actioned.toLocaleString()} icon="✅" subtitle="Prospects assigned an action" index={3} accent="#FFD200" />
+              <StatCard title="Connect Signals" value={stats.connectCTA.toLocaleString()} icon="🤝" subtitle="Direct outreach potential" index={4} accent="#FF3366" />
+              <StatCard title="Follow Signals" value={stats.followCTA.toLocaleString()} icon="★" subtitle="Followers engagement potential" index={5} accent="#FF7D00" />
             </div>
 
             {/* Charts Row 1: Demographics & Ownership */}

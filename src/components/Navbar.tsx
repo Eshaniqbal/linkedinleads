@@ -22,15 +22,14 @@ export default function Navbar({ activeTab, setActiveTab, totalLeads }: Props) {
       zIndex: 100,
       width: 'calc(100% - 48px)',
       maxWidth: 1536,
-      background: 'rgba(10, 16, 28, 0.75)', 
-      backdropFilter: 'blur(24px) saturate(180%)',
-      border: '1px solid rgba(255, 255, 255, 0.04)',
-      borderRadius: 20,
+      background: '#FFFFFF', 
+      border: '2.5px solid #000000',
+      borderRadius: 0,
       height: 68, 
       display: 'flex', 
       alignItems: 'center', 
       padding: '0 24px',
-      boxShadow: '0 8px 32px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.05)',
+      boxShadow: '4px 4px 0px #000000',
     }}>
       <div style={{ 
         width: '100%', 
@@ -44,12 +43,12 @@ export default function Navbar({ activeTab, setActiveTab, totalLeads }: Props) {
           <div style={{ 
             width: 36, 
             height: 36, 
-            borderRadius: 10, 
-            background: 'linear-gradient(135deg, #00A3FF 0%, #B55FE6 100%)', 
+            background: '#000000', 
+            border: '2px solid #000000',
             display: 'flex', 
             alignItems: 'center', 
             justifyContent: 'center',
-            boxShadow: '0 4px 14px rgba(0, 163, 255, 0.3)',
+            boxShadow: '2px 2px 0px #000000',
           }}>
             <svg viewBox="0 0 24 24" width={18} height={18} fill="#ffffff">
               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
@@ -57,9 +56,9 @@ export default function Navbar({ activeTab, setActiveTab, totalLeads }: Props) {
           </div>
           <div>
             <div style={{ 
-              fontWeight: 800, 
+              fontWeight: 900, 
               fontSize: 16, 
-              color: '#ffffff', 
+              color: '#000000', 
               fontFamily: "'Space Grotesk', sans-serif", 
               letterSpacing: '-0.02em',
               display: 'flex',
@@ -69,20 +68,20 @@ export default function Navbar({ activeTab, setActiveTab, totalLeads }: Props) {
               LeadsDash
               <span style={{
                 fontSize: 9,
-                fontWeight: 800,
-                color: '#00E5A3',
-                background: 'rgba(0, 229, 163, 0.1)',
+                fontWeight: 900,
+                color: '#000000',
+                background: '#FFD200',
                 padding: '2px 6px',
-                borderRadius: 6,
-                border: '1px solid rgba(0, 229, 163, 0.2)'
-              }}>v2.1</span>
+                border: '1.5px solid #000000',
+                boxShadow: '1px 1px 0px #000000',
+              }}>v3.0</span>
             </div>
             <div style={{ 
               fontSize: 9, 
-              color: '#6F8094', 
-              letterSpacing: '0.15em', 
+              color: '#4A4A4A', 
+              letterSpacing: '0.12em', 
               textTransform: 'uppercase', 
-              fontWeight: 700,
+              fontWeight: 800,
             }}>
               Tactile prospecting
             </div>
@@ -94,9 +93,9 @@ export default function Navbar({ activeTab, setActiveTab, totalLeads }: Props) {
           display: 'flex', 
           gap: 6, 
           padding: 4, 
-          background: 'rgba(0, 0, 0, 0.3)', 
-          border: '1px solid rgba(255, 255, 255, 0.04)',
-          borderRadius: 14, 
+          background: '#F3F3EF', 
+          border: '2px solid #000000',
+          borderRadius: 0, 
         }}>
           {TABS.map(tab => {
             const active = activeTab === tab.id;
@@ -106,32 +105,19 @@ export default function Navbar({ activeTab, setActiveTab, totalLeads }: Props) {
                 onClick={() => setActiveTab(tab.id)}
                 style={{
                   padding: '8px 20px', 
-                  borderRadius: 10, 
-                  border: 'none', 
+                  borderRadius: 0, 
+                  border: active ? '2px solid #000000' : '2px solid transparent', 
                   cursor: 'pointer',
-                  background: active ? 'linear-gradient(135deg, rgba(0, 163, 255, 0.15) 0%, rgba(181, 95, 230, 0.15) 100%)' : 'transparent',
-                  color: active ? '#ffffff' : '#A0AEC0',
+                  background: active ? '#FFFFFF' : 'transparent',
+                  color: '#000000',
                   fontSize: 13, 
-                  fontWeight: active ? 700 : 600,
+                  fontWeight: 900,
                   fontFamily: "'Plus Jakarta Sans', sans-serif", 
-                  transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+                  transition: 'all 0.15s ease',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 8,
-                  borderBottom: active ? '2px solid #00A3FF' : '2px solid transparent',
-                  boxShadow: active ? '0 4px 12px rgba(0, 163, 255, 0.1)' : 'none',
-                }}
-                onMouseEnter={e => {
-                  if (!active) {
-                    e.currentTarget.style.color = '#ffffff';
-                    e.currentTarget.style.background = 'rgba(255,255,255,0.03)';
-                  }
-                }}
-                onMouseLeave={e => {
-                  if (!active) {
-                    e.currentTarget.style.color = '#A0AEC0';
-                    e.currentTarget.style.background = 'transparent';
-                  }
+                  boxShadow: active ? '2px 2px 0px #000000' : 'none',
                 }}
               >
                 <span>{tab.icon}</span>
@@ -145,28 +131,29 @@ export default function Navbar({ activeTab, setActiveTab, totalLeads }: Props) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <div style={{ 
             fontSize: 12, 
-            color: '#A0AEC0', 
-            fontWeight: 600,
-            background: 'rgba(255,255,255,0.02)',
-            border: '1px solid rgba(255,255,255,0.04)',
+            color: '#000000', 
+            fontWeight: 800,
+            background: '#FCFCF9',
+            border: '2px solid #000000',
             padding: '6px 14px',
-            borderRadius: 10,
-            fontFamily: "'Space Grotesk', sans-serif"
+            borderRadius: 0,
+            fontFamily: "'Space Grotesk', sans-serif",
+            boxShadow: '2px 2px 0px #000000',
           }}>
-            Contacts: <span style={{ color: '#00A3FF', fontWeight: 800 }}>{totalLeads.toLocaleString()}</span>
+            Contacts: <span style={{ color: '#3366FF', fontWeight: 900 }}>{totalLeads.toLocaleString()}</span>
           </div>
           <div style={{ 
             width: 36, 
             height: 36, 
-            borderRadius: '50%', 
-            background: 'linear-gradient(135deg, #00A3FF, #B55FE6)', 
+            border: '2px solid #000000', 
+            background: '#FFD200', 
             display: 'flex', 
             alignItems: 'center', 
             justifyContent: 'center', 
             fontSize: 13, 
-            fontWeight: 800, 
-            color: '#ffffff',
-            boxShadow: '0 4px 10px rgba(181, 95, 230, 0.3)',
+            fontWeight: 900, 
+            color: '#000000',
+            boxShadow: '2px 2px 0px #000000',
           }}>
             E
           </div>

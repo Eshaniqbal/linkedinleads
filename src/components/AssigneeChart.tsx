@@ -4,27 +4,27 @@ import type { AssigneeStats } from '@/lib/parseLeads';
 
 interface Props { data: AssigneeStats[]; showDetails?: boolean; }
 
-const CYBER_COLORS = ['#00A3FF', '#B55FE6', '#00E5A3', '#FFB800', '#FF5B84', '#00F0FF'];
+const CYBER_COLORS = ['#000000', '#222222', '#444444', '#666666', '#888888', '#AAAAAA'];
 const CAT_LABELS = ['Compliance', 'Leadership', 'Engineering', 'Sales', 'Research', 'Other'];
 
 const Tip = ({ active, payload, label }: { active?: boolean; payload?: { name: string; value: number; fill: string }[]; label?: string }) => {
   if (!active || !payload?.length) return null;
   return (
     <div style={{ 
-      background: 'rgba(10, 16, 28, 0.95)', 
-      border: '1px solid rgba(255,255,255,0.06)', 
-      borderRadius: 12, 
+      background: '#FFFFFF', 
+      border: '2.5px solid #000000', 
+      borderRadius: 0, 
       padding: '10px 14px', 
       fontSize: 12,
-      boxShadow: '0 12px 32px rgba(0,0,0,0.5)',
-      color: '#ffffff',
+      boxShadow: '4px 4px 0px #000000',
+      color: '#000000',
       minWidth: 160
     }}>
-      <div style={{ fontWeight: 700, marginBottom: 8, fontFamily: "'Space Grotesk', sans-serif" }}>{label}</div>
+      <div style={{ fontWeight: 900, marginBottom: 8, fontFamily: "'Space Grotesk', sans-serif" }}>{label}</div>
       {payload.map(p => (
         <div key={p.name} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, marginBottom: 3 }}>
-          <span style={{ color: '#6F8094' }}>{p.name}</span>
-          <span style={{ color: p.fill, fontWeight: 700 }}>{p.value?.toLocaleString()}</span>
+          <span style={{ color: '#4A4A4A', fontWeight: 700 }}>{p.name}</span>
+          <span style={{ color: '#000000', fontWeight: 900 }}>{p.value?.toLocaleString()}</span>
         </div>
       ))}
     </div>
@@ -46,20 +46,31 @@ export default function AssigneeChart({ data }: Props) {
     total: d.total,
   }));
 
-  const userAccents = ['#00A3FF', '#B55FE6', '#00E5A3'];
+  const userAccents = ['#000000', '#333333', '#666666'];
 
   return (
     <div 
-      className="glass-panel"
       style={{ 
         padding: '24px 28px',
-        border: '1px solid rgba(255, 255, 255, 0.03)',
+        background: '#FFFFFF',
+        border: '2.5px solid #000000',
+        borderRadius: 0,
+        boxShadow: '5px 5px 0px #000000',
+        transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+      }}
+      onMouseEnter={e => {
+        e.currentTarget.style.transform = 'translate(-2px, -2px)';
+        e.currentTarget.style.boxShadow = '7px 7px 0px #000000';
+      }}
+      onMouseLeave={e => {
+        e.currentTarget.style.transform = 'translate(0, 0)';
+        e.currentTarget.style.boxShadow = '5px 5px 0px #000000';
       }}
     >
       {/* Header */}
       <div style={{ marginBottom: 24 }}>
-        <div style={{ fontSize: 9, fontWeight: 800, color: '#6F8094', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 4 }}>Workload</div>
-        <div style={{ fontSize: 18, fontWeight: 800, color: '#ffffff', fontFamily: "'Space Grotesk', sans-serif", letterSpacing: '-0.01em' }}>Team Allocations</div>
+        <div style={{ fontSize: 9, fontWeight: 900, color: '#000000', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 4 }}>Workload</div>
+        <div style={{ fontSize: 18, fontWeight: 900, color: '#000000', fontFamily: "'Space Grotesk', sans-serif", letterSpacing: '-0.01em' }}>Team Allocations</div>
       </div>
 
       {/* Team detail rows */}
@@ -72,40 +83,41 @@ export default function AssigneeChart({ data }: Props) {
           return (
             <div key={a.name} style={{ 
               padding: '16px', 
-              borderRadius: 14, 
-              background: 'rgba(255,255,255,0.005)', 
-              border: '1px solid rgba(255,255,255,0.02)',
+              borderRadius: 0, 
+              background: '#FCFCF9', 
+              border: '2.5px solid #000000',
+              boxShadow: '3px 3px 0px #000000',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <div style={{ 
                     width: 32, 
                     height: 32, 
-                    borderRadius: '50%', 
+                    border: '2px solid #000000',
                     background: accent, 
                     display: 'flex', 
                     alignItems: 'center', 
                     justifyContent: 'center', 
                     fontSize: 13, 
-                    fontWeight: 800, 
+                    fontWeight: 900, 
                     color: '#ffffff',
-                    boxShadow: `0 0 10px ${accent}40`,
+                    boxShadow: '2px 2px 0px #000000',
                   }}>
                     {a.name.charAt(0)}
                   </div>
                   <div>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: '#ffffff' }}>{a.name}</div>
-                    <div style={{ fontSize: 10, color: '#6F8094', marginTop: 1 }}>{pct}% allocation split</div>
+                    <div style={{ fontSize: 13, fontWeight: 800, color: '#000000' }}>{a.name}</div>
+                    <div style={{ fontSize: 10, color: '#4A4A4A', marginTop: 1, fontWeight: 700 }}>{pct}% allocation split</div>
                   </div>
                 </div>
-                <div style={{ fontSize: 22, fontWeight: 800, color: accent, fontFamily: "'Space Grotesk', sans-serif" }}>
+                <div style={{ fontSize: 22, fontWeight: 900, color: '#000000', fontFamily: "'Space Grotesk', sans-serif" }}>
                   {a.total.toLocaleString()}
                 </div>
               </div>
 
               {/* Progress bar track */}
-              <div style={{ height: 4, background: 'rgba(255,255,255,0.02)', borderRadius: 99, overflow: 'hidden', marginBottom: 12 }}>
-                <div style={{ height: '100%', width: `${pct}%`, background: accent, borderRadius: 99, boxShadow: `0 0 6px ${accent}30` }} />
+              <div style={{ height: 6, background: '#FFFFFF', border: '1.5px solid #000000', borderRadius: 0, overflow: 'hidden', marginBottom: 12 }}>
+                <div style={{ height: '100%', width: `${pct}%`, background: accent }} />
               </div>
 
               {/* Categories mini list grid */}
@@ -114,12 +126,12 @@ export default function AssigneeChart({ data }: Props) {
                   <div key={CAT_LABELS[i]} style={{ 
                     textAlign: 'center', 
                     padding: '6px 2px', 
-                    borderRadius: 8, 
-                    background: 'rgba(0,0,0,0.2)',
-                    border: '1px solid rgba(255,255,255,0.03)',
+                    borderRadius: 0, 
+                    background: '#FFFFFF',
+                    border: '1.5px solid #000000',
                   }}>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: CYBER_COLORS[i % CYBER_COLORS.length] }}>{v.toLocaleString()}</div>
-                    <div style={{ fontSize: 8, color: '#6F8094', marginTop: 2, textTransform: 'uppercase', fontWeight: 700 }}>{CAT_LABELS[i].substring(0, 4)}</div>
+                    <div style={{ fontSize: 11, fontWeight: 900, color: '#000000' }}>{v.toLocaleString()}</div>
+                    <div style={{ fontSize: 8, color: '#4A4A4A', marginTop: 2, textTransform: 'uppercase', fontWeight: 800 }}>{CAT_LABELS[i].substring(0, 4)}</div>
                   </div>
                 ))}
               </div>
@@ -132,16 +144,17 @@ export default function AssigneeChart({ data }: Props) {
       <div style={{ height: 160 }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} margin={{ top: 0, right: 10, bottom: 0, left: -25 }}>
-            <XAxis dataKey="name" tick={{ fill: '#6F8094', fontSize: 12, fontFamily: 'Plus Jakarta Sans', fontWeight: 600 }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fill: '#4A5568', fontSize: 11, fontFamily: 'Plus Jakarta Sans' }} axisLine={false} tickLine={false} />
-            <Tooltip content={<Tip />} cursor={{ fill: 'rgba(255,255,255,0.02)' }} />
+            <XAxis dataKey="name" tick={{ fill: '#000000', fontSize: 12, fontFamily: 'Plus Jakarta Sans', fontWeight: 700 }} axisLine={{ stroke: '#000000', strokeWidth: 2 }} tickLine={false} />
+            <YAxis tick={{ fill: '#000000', fontSize: 11, fontFamily: 'Plus Jakarta Sans', fontWeight: 700 }} axisLine={{ stroke: '#000000', strokeWidth: 2 }} tickLine={false} />
+            <Tooltip content={<Tip />} cursor={{ fill: 'rgba(0,0,0,0.05)' }} />
             {CAT_LABELS.map((cat, i) => (
               <Bar 
                 key={cat} 
                 dataKey={cat} 
                 stackId="a" 
                 fill={CYBER_COLORS[i % CYBER_COLORS.length]} 
-                radius={i === CAT_LABELS.length - 1 ? [4, 4, 0, 0] : [0, 0, 0, 0]} 
+                stroke="#000000"
+                strokeWidth={1.5}
                 maxBarSize={44} 
               />
             ))}

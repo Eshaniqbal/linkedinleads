@@ -1,23 +1,24 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap');
 
 :root {
-  --bg-primary: #06080E;
-  --bg-secondary: rgba(10, 16, 28, 0.7);
-  --bg-tertiary: rgba(18, 26, 44, 0.95);
+  --bg-primary: #FCFCF9;
+  --bg-secondary: #FFFFFF;
+  --bg-tertiary: #F3F3EF;
   
-  --border-glow: rgba(0, 163, 255, 0.25);
-  --border-subtle: rgba(255, 255, 255, 0.04);
+  --border-thick: 2.5px solid #000000;
+  --border-thin: 1.5px solid #000000;
   
-  --color-primary: #00A3FF;
-  --color-purple: #B55FE6;
-  --color-mint: #00E5A3;
-  --color-orange: #FF7D00;
-  --color-rose: #FF5B84;
-  --color-amber: #FFB800;
+  --color-primary: #000000;
+  --color-accent-blue: #3366FF;
+  --color-accent-purple: #9933FF;
+  --color-accent-mint: #00CC66;
+  --color-accent-orange: #FF7D00;
+  --color-accent-rose: #FF3366;
+  --color-accent-amber: #FFD200;
   
-  --text-main: #FFFFFF;
-  --text-muted: #6F8094;
-  --text-dimmed: #4A5D75;
+  --text-main: #000000;
+  --text-muted: #4A4A4A;
+  --text-dimmed: #7E7E7E;
 }
 
 * { 
@@ -41,91 +42,53 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Beautiful custom premium scrollbar */
+/* Stark Neobrutalist custom scrollbar */
 ::-webkit-scrollbar { 
-  width: 8px; 
-  height: 8px; 
+  width: 10px; 
+  height: 10px; 
 }
 
 ::-webkit-scrollbar-track { 
   background: var(--bg-primary); 
+  border-left: var(--border-thick);
 }
 
 ::-webkit-scrollbar-thumb { 
-  background: #111B2C; 
-  border-radius: 99px;
-  border: 2px solid var(--bg-primary);
+  background: #000000; 
+  border: 1px solid var(--bg-primary);
 }
 
 ::-webkit-scrollbar-thumb:hover { 
-  background: var(--color-primary); 
+  background: var(--color-accent-blue); 
 }
 
-/* Core premium glassmorphic panel styling */
+/* Stark Neobrutalist panel styling */
 .glass-panel {
   background: var(--bg-secondary);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid var(--border-subtle);
-  border-radius: 20px;
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  border: var(--border-thick);
+  border-radius: 0px; /* Neobrutalist sharp edge standard */
+  box-shadow: 5px 5px 0px #000000;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
   position: relative;
   overflow: hidden;
 }
 
-.glass-panel::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.01) 50%, rgba(255, 255, 255, 0.08) 100%);
-  pointer-events: none;
-}
-
 .glass-panel:hover {
-  border-color: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.45);
-}
-
-/* Glowing text class */
-.text-glow-blue {
-  text-shadow: 0 0 12px rgba(0, 163, 255, 0.4);
-}
-
-.text-glow-purple {
-  text-shadow: 0 0 12px rgba(181, 95, 230, 0.4);
-}
-
-.text-glow-mint {
-  text-shadow: 0 0 12px rgba(0, 229, 163, 0.4);
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0px #000000;
 }
 
 /* Animations */
-@keyframes pulsePulse {
-  0%, 100% { opacity: 0.3; transform: scale(1); }
-  50% { opacity: 0.6; transform: scale(1.08); }
-}
-
 @keyframes spinSlow {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
-@keyframes progressGlow {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-/* Staggered slide-up entry for cards */
 .animate-slide-up {
-  animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
+  from { opacity: 0; transform: translateY(15px); }
   to { opacity: 1; transform: translateY(0); }
 }

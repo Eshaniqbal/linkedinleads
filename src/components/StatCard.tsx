@@ -8,74 +8,62 @@ interface Props {
   accent?: string;
 }
 
-export default function StatCard({ title, value, icon, subtitle, index = 0, accent = '#00A3FF' }: Props) {
+export default function StatCard({ title, value, icon, subtitle, index = 0, accent = '#000000' }: Props) {
   return (
     <div
-      className="glass-panel animate-slide-up"
+      className="animate-slide-up"
       style={{
         padding: '22px 24px', 
         cursor: 'default',
         animationDelay: `${index * 0.05}s`,
-        borderRadius: '20px',
-        border: '1px solid rgba(255, 255, 255, 0.03)',
+        background: '#FFFFFF',
+        border: '2.5px solid #000000',
+        borderRadius: 0,
+        boxShadow: '4px 4px 0px #000000',
+        transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+        position: 'relative',
       }}
       onMouseEnter={e => {
-        e.currentTarget.style.transform = 'translateY(-4px)';
-        e.currentTarget.style.borderColor = `${accent}80`;
-        e.currentTarget.style.boxShadow = `0 16px 40px rgba(0, 0, 0, 0.5), 0 0 20px ${accent}15`;
+        e.currentTarget.style.transform = 'translate(-2px, -2px)';
+        e.currentTarget.style.boxShadow = '6px 6px 0px #000000';
       }}
       onMouseLeave={e => {
-        e.currentTarget.style.transform = 'translateY(0)';
-        e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.03)';
-        e.currentTarget.style.boxShadow = '0 8px 32px 0 rgba(0, 0, 0, 0.35)';
+        e.currentTarget.style.transform = 'translate(0, 0)';
+        e.currentTarget.style.boxShadow = '4px 4px 0px #000000';
       }}
     >
-      {/* Accent Neon Top Border Indicator */}
+      {/* Stark top accent tag bar */}
       <div style={{
         position: 'absolute',
         top: 0,
         left: 0,
         right: 0,
-        height: '3px',
-        background: `linear-gradient(90deg, ${accent} 0%, ${accent}80 100%)`,
-        boxShadow: `0 2px 12px ${accent}80`,
-      }} />
-
-      {/* Decorative gradient glow orb in background */}
-      <div style={{
-        position: 'absolute',
-        width: '60px',
-        height: '60px',
-        borderRadius: '50%',
+        height: '6px',
         background: accent,
-        filter: 'blur(30px)',
-        opacity: 0.05,
-        top: '-10px',
-        right: '-10px',
-        pointerEvents: 'none'
+        borderBottom: '2px solid #000000'
       }} />
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, marginTop: 4 }}>
         <div style={{ 
           fontSize: 10, 
-          fontWeight: 800, 
-          color: '#6F8094', 
+          fontWeight: 900, 
+          color: '#000000', 
           textTransform: 'uppercase', 
-          letterSpacing: '0.15em',
+          letterSpacing: '0.12em',
           fontFamily: "'Space Grotesk', sans-serif"
         }}>
           {title}
         </div>
         <div style={{ 
-          width: 36, 
-          height: 36, 
-          borderRadius: 10, 
-          background: `linear-gradient(135deg, ${accent}18, ${accent}08)`,
+          width: 32, 
+          height: 32, 
+          background: accent,
+          border: '2px solid #000000',
           display: 'flex', 
           alignItems: 'center', 
           justifyContent: 'center', 
-          fontSize: 18,
-          border: `1px solid ${accent}25`
+          fontSize: 16,
+          boxShadow: '2px 2px 0px #000000'
         }}>
           {icon}
         </div>
@@ -83,8 +71,8 @@ export default function StatCard({ title, value, icon, subtitle, index = 0, acce
 
       <div style={{ 
         fontSize: 30, 
-        fontWeight: 800, 
-        color: '#ffffff', 
+        fontWeight: 900, 
+        color: '#000000', 
         lineHeight: 1, 
         marginBottom: 8, 
         fontFamily: "'Outfit', sans-serif", 
@@ -95,8 +83,8 @@ export default function StatCard({ title, value, icon, subtitle, index = 0, acce
       
       <div style={{ 
         fontSize: 11, 
-        color: '#6F8094',
-        fontWeight: 600,
+        color: '#4A4A4A',
+        fontWeight: 700,
         letterSpacing: '-0.01em',
         fontFamily: "'Plus Jakarta Sans', sans-serif"
       }}>

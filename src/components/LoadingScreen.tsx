@@ -22,7 +22,7 @@ export default function LoadingScreen() {
   return (
     <div style={{ 
       minHeight: '100vh', 
-      background: '#06080E', 
+      background: '#FCFCF9', 
       display: 'flex', 
       flexDirection: 'column', 
       alignItems: 'center', 
@@ -31,119 +31,82 @@ export default function LoadingScreen() {
       position: 'relative',
       overflow: 'hidden',
     }}>
-      {/* Background Neon Glows */}
-      <div style={{
-        position: 'absolute',
-        top: '30%',
-        left: '25%',
-        width: '450px',
-        height: '450px',
-        borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(0, 163, 255, 0.08) 0%, transparent 70%)',
-        filter: 'blur(40px)',
-        pointerEvents: 'none',
-      }} />
-      <div style={{
-        position: 'absolute',
-        bottom: '25%',
-        right: '20%',
-        width: '400px',
-        height: '400px',
-        borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(181, 95, 230, 0.06) 0%, transparent 70%)',
-        filter: 'blur(40px)',
-        pointerEvents: 'none',
-      }} />
-
-      {/* Futuristic Spinner Container */}
+      {/* Stark Spinner Container */}
       <div style={{ position: 'relative', width: 96, height: 96, marginBottom: 32 }}>
-        {/* Outer Rotating Neon Gradient Ring */}
+        {/* Outer Stark Rotating Ring */}
         <div style={{
           position: 'absolute',
           inset: 0,
-          borderRadius: '50%',
-          border: '3px solid transparent',
-          borderTopColor: '#00A3FF',
-          borderRightColor: '#B55FE6',
-          animation: 'spinSlow 1.5s linear infinite',
+          border: '4px solid transparent',
+          borderTopColor: '#000000',
+          borderRightColor: '#FFD200',
+          animation: 'spinSlow 1.2s linear infinite',
         }} />
         {/* Inner static bubble */}
         <div style={{
           position: 'absolute',
           inset: 10,
-          borderRadius: '50%',
-          background: 'rgba(10, 16, 28, 0.8)',
-          border: '1px solid rgba(255,255,255,0.06)',
+          background: '#FFFFFF',
+          border: '2.5px solid #000000',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          boxShadow: '0 8px 32px rgba(0, 163, 255, 0.1)',
+          boxShadow: '3px 3px 0px #000000',
         }}>
-          <svg viewBox="0 0 24 24" width={28} height={28} fill="url(#neonGrad)">
-            <defs>
-              <linearGradient id="neonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#00A3FF" />
-                <stop offset="100%" stopColor="#B55FE6" />
-              </linearGradient>
-            </defs>
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.25z"/>
+          <svg viewBox="0 0 24 24" width={28} height={28} fill="#000000">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2-2 0-2.07-7.75z"/>
           </svg>
         </div>
       </div>
 
       <div style={{ 
         fontSize: 32, 
-        fontWeight: 800, 
-        color: '#ffffff', 
+        fontWeight: 900, 
+        color: '#000000', 
         marginBottom: 8, 
         fontFamily: "'Outfit', sans-serif", 
         letterSpacing: '-0.03em',
-        background: 'linear-gradient(135deg, #00A3FF 0%, #B55FE6 100%)',
-        WebkitBackgroundClip: 'text',
-        WebkitTextFillColor: 'transparent',
       }}>
         LeadsDash OS
       </div>
       
       <div style={{ 
         fontSize: 10, 
-        color: '#6F8094', 
+        color: '#4A4A4A', 
         marginBottom: 48, 
-        letterSpacing: '0.2em', 
+        letterSpacing: '0.15em', 
         textTransform: 'uppercase',
-        fontWeight: 700,
+        fontWeight: 800,
       }}>
         Tactile Prospecting Hub
       </div>
 
-      {/* Glassmorphic progress bar */}
+      {/* Stark progress bar */}
       <div style={{ 
         width: 320, 
-        height: 10, 
-        background: 'rgba(255, 255, 255, 0.03)', 
-        border: '1px solid rgba(255, 255, 255, 0.04)',
-        borderRadius: 99, 
-        padding: '2px 3px',
+        height: 14, 
+        background: '#FFFFFF', 
+        border: '2.5px solid #000000',
+        padding: '2px',
         marginBottom: 20,
-        boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
+        boxShadow: '3px 3px 0px #000000',
       }}>
         <div style={{ 
           height: '100%', 
           width: `${prog}%`, 
-          background: 'linear-gradient(90deg, #00A3FF, #B55FE6)', 
-          borderRadius: 99, 
+          background: '#FFD200', 
+          borderRight: '2px solid #000000',
           transition: 'width 0.2s ease',
-          boxShadow: '0 0 12px rgba(0, 163, 255, 0.4)',
         }} />
       </div>
 
       <div style={{ 
         fontSize: 13, 
-        color: '#A0AEC0', 
+        color: '#000000', 
         marginBottom: 36, 
         height: 18, 
         fontFamily: "'Space Grotesk', sans-serif",
-        fontWeight: 500,
+        fontWeight: 800,
       }}>
         {TIPS[tip]}
       </div>

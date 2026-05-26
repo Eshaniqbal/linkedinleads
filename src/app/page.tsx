@@ -22,6 +22,7 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterAssignee, setFilterAssignee] = useState('all');
   const [filterCategory, setFilterCategory] = useState('all');
+  const [filterAction, setFilterAction] = useState('all');
 
   useEffect(() => {
     fetch('/leads.csv')
@@ -49,7 +50,6 @@ export default function Home() {
   }, []);
 
   const handleUpdateLead = async (rowIndex: number, field: 'action' | 'actioned_by' | 'assigned_to', value: string) => {
-    // Optimistic Update
     setLeads(prev => {
       const next = [...prev];
       next[rowIndex] = { ...next[rowIndex], [field]: value };
@@ -76,11 +76,17 @@ export default function Home() {
   const filteredLeads = useMemo(() => {
     return leads.map((l, i) => ({ ...l, _rowIndex: i })).filter(l => {
       const q = searchQuery.toLowerCase();
+      const actionMatch = filterAction === 'all' 
+        ? true 
+        : filterAction === 'Pending' 
+          ? (!l.action || l.action.trim() === '' || l.action === 'Select')
+          : l.action === filterAction;
       return (!q || l.name.toLowerCase().includes(q) || l.company.toLowerCase().includes(q) || l.title.toLowerCase().includes(q))
         && (filterAssignee === 'all' || l.assigned_to === filterAssignee)
-        && (filterCategory === 'all' || l.role_category === filterCategory);
+        && (filterCategory === 'all' || l.role_category === filterCategory)
+        && actionMatch;
     });
-  }, [leads, searchQuery, filterAssignee, filterCategory]);
+  }, [leads, searchQuery, filterAssignee, filterCategory, filterAction]);
 
   if (loading) return <LoadingScreen />;
   if (!processed) return null;
@@ -90,7 +96,7 @@ export default function Home() {
   return (
     <div style={{ 
       minHeight: '100vh', 
-      background: '#04080F', 
+      background: '#06080E', 
       fontFamily: "'Plus Jakarta Sans', sans-serif", 
       position: 'relative',
       paddingBottom: 80 
@@ -105,7 +111,7 @@ export default function Home() {
           width: 700, 
           height: 700, 
           borderRadius: '50%', 
-          background: 'radial-gradient(circle, rgba(0, 163, 255, 0.05) 0%, transparent 70%)',
+          background: 'radial-gradient(circle, rgba(0, 163, 255, 0.04) 0%, transparent 70%)',
           filter: 'blur(30px)'
         }} />
         <div style={{ 
@@ -115,7 +121,7 @@ export default function Home() {
           width: 600, 
           height: 600, 
           borderRadius: '50%', 
-          background: 'radial-gradient(circle, rgba(181, 95, 230, 0.04) 0%, transparent 70%)',
+          background: 'radial-gradient(circle, rgba(181, 95, 230, 0.03) 0%, transparent 70%)',
           filter: 'blur(30px)'
         }} />
         <div style={{ 
@@ -142,20 +148,20 @@ export default function Home() {
       }}>
 
         {/* Dynamic Header Panel */}
-        <div style={{ 
-          marginBottom: 32,
-          background: 'rgba(11, 22, 40, 0.4)',
-          backdropFilter: 'blur(20px)',
-          border: '1px solid rgba(255, 255, 255, 0.04)',
-          padding: '24px 32px',
-          borderRadius: 20,
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 20,
-          boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
-        }}>
+        <div 
+          className="glass-panel"
+          style={{ 
+            marginBottom: 32,
+            padding: '24px 32px',
+            borderRadius: 20,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 20,
+            border: '1px solid rgba(255, 255, 255, 0.03)',
+          }}
+        >
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
               <div style={{ 
@@ -190,9 +196,62 @@ export default function Home() {
               Prospects Hub
             </h1>
             
-            <p style={{ fontSize: 13, color: '#A0AEC0', fontWeight: 500 }}>
+            <p style={{ fontSize: 13, color: '#A0AEC0', fontWeight: 500, marginBottom: 12 }}>
               Real-time monitoring tool parsing <span style={{ color: '#ffffff', fontWeight: 700 }}>{stats.totalLeads.toLocaleString()}</span> leads inside <span style={{ color: '#00A3FF', fontWeight: 700 }}>{stats.uniqueCompanies.toLocaleString()}</span> target company boards.
             </p>
+
+            {/* Actioned By Leaders List */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 16 }}>
+              <span style={{ fontSize: 9, fontWeight: 800, color: '#6F8094', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
+                Outreach Operators:
+              </span>
+              {actionedByStats.length === 0 ? (
+                <span style={{ fontSize: 11, color: '#4A5D75', fontWeight: 600 }}>No actions logged yet</span>
+              ) : (
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  {actionedByStats.map((user, idx) => {
+                    const colors = ['#00A3FF', '#B55FE6', '#00E5A3', '#FFB800', '#FF5B84', '#00F0FF', '#EF4444'];
+                    const color = colors[idx % colors.length];
+                    return (
+                      <div key={user.name} style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 8,
+                        background: 'rgba(255,255,255,0.02)',
+                        border: '1px solid rgba(255,255,255,0.04)',
+                        padding: '6px 12px',
+                        borderRadius: 10,
+                      }}>
+                        <div style={{
+                          width: 18,
+                          height: 18,
+                          borderRadius: '50%',
+                          background: color,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: 10,
+                          fontWeight: 800,
+                          color: '#ffffff',
+                        }}>
+                          {user.name.charAt(0).toUpperCase()}
+                        </div>
+                        <span style={{ fontSize: 12, fontWeight: 700, color: '#ffffff' }}>{user.name}</span>
+                        <span style={{ 
+                          fontSize: 11, 
+                          fontWeight: 800, 
+                          color: color, 
+                          background: `${color}15`, 
+                          padding: '2px 8px',
+                          borderRadius: 6,
+                          fontFamily: "'Space Grotesk', sans-serif" 
+                        }}>{user.total.toLocaleString()}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Quick Metrics Caps */}
@@ -200,8 +259,8 @@ export default function Home() {
             <div style={{
               padding: '10px 20px',
               borderRadius: 12,
-              background: 'rgba(0, 0, 0, 0.2)',
-              border: '1px solid rgba(255,255,255,0.03)',
+              background: 'rgba(0, 0, 0, 0.3)',
+              border: '1px solid rgba(255,255,255,0.04)',
               textAlign: 'center',
               minWidth: 110,
             }}>
@@ -213,8 +272,8 @@ export default function Home() {
             <div style={{
               padding: '10px 20px',
               borderRadius: 12,
-              background: 'rgba(0, 0, 0, 0.2)',
-              border: '1px solid rgba(255,255,255,0.03)',
+              background: 'rgba(0, 0, 0, 0.3)',
+              border: '1px solid rgba(255,255,255,0.04)',
               textAlign: 'center',
               minWidth: 110,
             }}>
@@ -287,6 +346,8 @@ export default function Home() {
             setFilterAssignee={setFilterAssignee}
             filterCategory={filterCategory}
             setFilterCategory={setFilterCategory}
+            filterAction={filterAction}
+            setFilterAction={setFilterAction}
             assigneeStats={assigneeStats}
             categoryBreakdown={categoryBreakdown}
             onUpdateLead={handleUpdateLead}

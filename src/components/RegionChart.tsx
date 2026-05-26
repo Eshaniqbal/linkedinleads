@@ -13,14 +13,13 @@ export default function RegionChart({ data }: Props) {
   const total = data.reduce((a, b) => a + b.count, 0);
 
   return (
-    <div style={{ 
-      background: 'rgba(11, 22, 40, 0.6)', 
-      backdropFilter: 'blur(20px)',
-      border: '1px solid rgba(255, 255, 255, 0.05)',
-      borderRadius: 20, 
-      padding: '24px 28px',
-      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
-    }}>
+    <div 
+      className="glass-panel"
+      style={{ 
+        padding: '24px 28px',
+        border: '1px solid rgba(255, 255, 255, 0.03)',
+      }}
+    >
       {/* Header */}
       <div style={{ marginBottom: 24 }}>
         <div style={{ fontSize: 9, fontWeight: 800, color: '#6F8094', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 4 }}>Locations</div>
@@ -35,7 +34,12 @@ export default function RegionChart({ data }: Props) {
           const color = CYBER_COLORS[i % CYBER_COLORS.length];
           
           return (
-            <div key={item.region}>
+            <div key={item.region} style={{
+              background: 'rgba(255, 255, 255, 0.005)',
+              border: '1px solid rgba(255, 255, 255, 0.01)',
+              padding: '8px 12px',
+              borderRadius: 10,
+            }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <div style={{ 
@@ -43,7 +47,7 @@ export default function RegionChart({ data }: Props) {
                     height: 28, 
                     borderRadius: 8, 
                     background: 'rgba(255,255,255,0.02)', 
-                    border: '1px solid rgba(255,255,255,0.05)',
+                    border: '1px solid rgba(255,255,255,0.04)',
                     display: 'flex', 
                     alignItems: 'center', 
                     justifyContent: 'center',
@@ -60,8 +64,8 @@ export default function RegionChart({ data }: Props) {
                   fontSize: 20, 
                   fontWeight: 800, 
                   color: color, 
-                  fontFamily: "'Space Grotesk', sans-serif", 
-                  letterSpacing: '-0.02em' 
+                  fontFamily: "'Outfit', sans-serif", 
+                  letterSpacing: '-0.03em' 
                 }}>
                   {pct}%
                 </div>
@@ -69,7 +73,7 @@ export default function RegionChart({ data }: Props) {
               
               {/* Progress Bar Track */}
               <div style={{ height: 4, background: 'rgba(255,255,255,0.02)', borderRadius: 99, overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: `${pct}%`, background: color, borderRadius: 99, boxShadow: `0 0 6px ${color}80` }} />
+                <div style={{ height: '100%', width: `${pct}%`, background: color, borderRadius: 99, boxShadow: `0 0 6px ${color}30` }} />
               </div>
             </div>
           );
@@ -87,8 +91,8 @@ export default function RegionChart({ data }: Props) {
             <div key={item.region} style={{ 
               padding: '12px', 
               borderRadius: 12, 
-              background: 'rgba(255,255,255,0.01)', 
-              border: '1px solid rgba(255,255,255,0.03)',
+              background: 'rgba(255,255,255,0.005)', 
+              border: `1px solid rgba(255,255,255,0.01)`,
               textAlign: 'center' 
             }}>
               <div style={{ fontSize: 16, marginBottom: 2 }}>{flag}</div>
@@ -96,7 +100,7 @@ export default function RegionChart({ data }: Props) {
                 fontSize: 18, 
                 fontWeight: 800, 
                 color: '#ffffff', 
-                fontFamily: "'Space Grotesk', sans-serif", 
+                fontFamily: "'Outfit', sans-serif", 
                 letterSpacing: '-0.02em' 
               }}>
                 {pct}%

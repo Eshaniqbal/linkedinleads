@@ -11,19 +11,19 @@ const Tip = ({ active, payload, label }: { active?: boolean; payload?: { name: s
   if (!active || !payload?.length) return null;
   return (
     <div style={{ 
-      background: 'rgba(10, 20, 38, 0.95)', 
-      border: '1px solid rgba(255,255,255,0.08)', 
+      background: 'rgba(10, 16, 28, 0.95)', 
+      border: '1px solid rgba(255,255,255,0.06)', 
       borderRadius: 12, 
       padding: '10px 14px', 
       fontSize: 12,
-      boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
+      boxShadow: '0 12px 32px rgba(0,0,0,0.5)',
       color: '#ffffff',
       minWidth: 160
     }}>
       <div style={{ fontWeight: 700, marginBottom: 8, fontFamily: "'Space Grotesk', sans-serif" }}>{label}</div>
       {payload.map(p => (
         <div key={p.name} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, marginBottom: 3 }}>
-          <span style={{ color: '#A0AEC0' }}>{p.name}</span>
+          <span style={{ color: '#6F8094' }}>{p.name}</span>
           <span style={{ color: p.fill, fontWeight: 700 }}>{p.value?.toLocaleString()}</span>
         </div>
       ))}
@@ -49,14 +49,13 @@ export default function AssigneeChart({ data }: Props) {
   const userAccents = ['#00A3FF', '#B55FE6', '#00E5A3'];
 
   return (
-    <div style={{ 
-      background: 'rgba(11, 22, 40, 0.6)', 
-      backdropFilter: 'blur(20px)',
-      border: '1px solid rgba(255, 255, 255, 0.05)',
-      borderRadius: 20, 
-      padding: '24px 28px',
-      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
-    }}>
+    <div 
+      className="glass-panel"
+      style={{ 
+        padding: '24px 28px',
+        border: '1px solid rgba(255, 255, 255, 0.03)',
+      }}
+    >
       {/* Header */}
       <div style={{ marginBottom: 24 }}>
         <div style={{ fontSize: 9, fontWeight: 800, color: '#6F8094', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 4 }}>Workload</div>
@@ -74,8 +73,8 @@ export default function AssigneeChart({ data }: Props) {
             <div key={a.name} style={{ 
               padding: '16px', 
               borderRadius: 14, 
-              background: 'rgba(255,255,255,0.01)', 
-              border: '1px solid rgba(255,255,255,0.03)',
+              background: 'rgba(255,255,255,0.005)', 
+              border: '1px solid rgba(255,255,255,0.02)',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -106,7 +105,7 @@ export default function AssigneeChart({ data }: Props) {
 
               {/* Progress bar track */}
               <div style={{ height: 4, background: 'rgba(255,255,255,0.02)', borderRadius: 99, overflow: 'hidden', marginBottom: 12 }}>
-                <div style={{ height: '100%', width: `${pct}%`, background: accent, borderRadius: 99, boxShadow: `0 0 6px ${accent}` }} />
+                <div style={{ height: '100%', width: `${pct}%`, background: accent, borderRadius: 99, boxShadow: `0 0 6px ${accent}30` }} />
               </div>
 
               {/* Categories mini list grid */}
@@ -116,8 +115,8 @@ export default function AssigneeChart({ data }: Props) {
                     textAlign: 'center', 
                     padding: '6px 2px', 
                     borderRadius: 8, 
-                    background: 'rgba(0,0,0,0.15)',
-                    border: '1px solid rgba(255,255,255,0.02)',
+                    background: 'rgba(0,0,0,0.2)',
+                    border: '1px solid rgba(255,255,255,0.03)',
                   }}>
                     <div style={{ fontSize: 11, fontWeight: 700, color: CYBER_COLORS[i % CYBER_COLORS.length] }}>{v.toLocaleString()}</div>
                     <div style={{ fontSize: 8, color: '#6F8094', marginTop: 2, textTransform: 'uppercase', fontWeight: 700 }}>{CAT_LABELS[i].substring(0, 4)}</div>
@@ -130,7 +129,7 @@ export default function AssigneeChart({ data }: Props) {
       </div>
 
       {/* Stacked Chart container */}
-      <div style={{ height: 152 }}>
+      <div style={{ height: 160 }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} margin={{ top: 0, right: 10, bottom: 0, left: -25 }}>
             <XAxis dataKey="name" tick={{ fill: '#6F8094', fontSize: 12, fontFamily: 'Plus Jakarta Sans', fontWeight: 600 }} axisLine={false} tickLine={false} />

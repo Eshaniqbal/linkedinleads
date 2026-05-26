@@ -22,7 +22,7 @@ export default function LoadingScreen() {
   return (
     <div style={{ 
       minHeight: '100vh', 
-      background: '#04080F', 
+      background: '#06080E', 
       display: 'flex', 
       flexDirection: 'column', 
       alignItems: 'center', 
@@ -65,14 +65,14 @@ export default function LoadingScreen() {
           border: '3px solid transparent',
           borderTopColor: '#00A3FF',
           borderRightColor: '#B55FE6',
-          animation: 'rotateLoader 1.5s linear infinite',
+          animation: 'spinSlow 1.5s linear infinite',
         }} />
         {/* Inner static bubble */}
         <div style={{
           position: 'absolute',
           inset: 10,
           borderRadius: '50%',
-          background: 'rgba(10, 20, 38, 0.8)',
+          background: 'rgba(10, 16, 28, 0.8)',
           border: '1px solid rgba(255,255,255,0.06)',
           display: 'flex',
           alignItems: 'center',
@@ -96,7 +96,7 @@ export default function LoadingScreen() {
         fontWeight: 800, 
         color: '#ffffff', 
         marginBottom: 8, 
-        fontFamily: "'Space Grotesk', sans-serif", 
+        fontFamily: "'Outfit', sans-serif", 
         letterSpacing: '-0.03em',
         background: 'linear-gradient(135deg, #00A3FF 0%, #B55FE6 100%)',
         WebkitBackgroundClip: 'text',
@@ -121,7 +121,7 @@ export default function LoadingScreen() {
         width: 320, 
         height: 10, 
         background: 'rgba(255, 255, 255, 0.03)', 
-        border: '1px solid rgba(255, 255, 255, 0.05)',
+        border: '1px solid rgba(255, 255, 255, 0.04)',
         borderRadius: 99, 
         padding: '2px 3px',
         marginBottom: 20,
@@ -133,7 +133,7 @@ export default function LoadingScreen() {
           background: 'linear-gradient(90deg, #00A3FF, #B55FE6)', 
           borderRadius: 99, 
           transition: 'width 0.2s ease',
-          boxShadow: '0 0 12px rgba(0, 163, 255, 0.5)',
+          boxShadow: '0 0 12px rgba(0, 163, 255, 0.4)',
         }} />
       </div>
 
@@ -146,19 +146,6 @@ export default function LoadingScreen() {
         fontWeight: 500,
       }}>
         {TIPS[tip]}
-      </div>
-
-      {/* Cyberpunk bounce dots */}
-      <div style={{ display: 'flex', gap: 10 }}>
-        {[0, 1, 2].map(i => (
-          <div key={i} style={{ 
-            width: 8, 
-            height: 8, 
-            borderRadius: '50%', 
-            background: i === 0 ? '#00A3FF' : i === 1 ? '#B55FE6' : '#00E5A3',
-            animation: `bounceDot 1s infinite ${i * 0.15}s ease-in-out`
-          }} />
-        ))}
       </div>
     </div>
   );

@@ -13,14 +13,13 @@ export default function CompanyChart({ data, showAll }: Props) {
   const max = display[0]?.count || 1;
 
   return (
-    <div style={{ 
-      background: 'rgba(11, 22, 40, 0.6)', 
-      backdropFilter: 'blur(20px)',
-      border: '1px solid rgba(255, 255, 255, 0.05)',
-      borderRadius: 20, 
-      padding: '24px 28px',
-      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
-    }}>
+    <div 
+      className="glass-panel"
+      style={{ 
+        padding: '24px 28px',
+        border: '1px solid rgba(255, 255, 255, 0.03)',
+      }}
+    >
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
         <div>
@@ -41,18 +40,26 @@ export default function CompanyChart({ data, showAll }: Props) {
       </div>
 
       {/* Progress Bars List */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
         {display.map((co, i) => {
           const pct = (co.count / max) * 100;
           const color = CYBER_COLORS[i % CYBER_COLORS.length];
           return (
-            <div key={co.company} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div key={co.company} style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              gap: 12,
+              background: 'rgba(255, 255, 255, 0.005)',
+              border: '1px solid rgba(255, 255, 255, 0.01)',
+              padding: '6px 12px',
+              borderRadius: 10,
+            }}>
               <div style={{ 
                 width: 22, 
                 height: 22, 
                 borderRadius: 6, 
                 background: 'rgba(255,255,255,0.02)',
-                border: '1px solid rgba(255,255,255,0.05)',
+                border: '1px solid rgba(255,255,255,0.04)',
                 display: 'flex', 
                 alignItems: 'center', 
                 justifyContent: 'center', 
@@ -68,8 +75,8 @@ export default function CompanyChart({ data, showAll }: Props) {
               <div style={{ 
                 fontSize: 12, 
                 color: i < 3 ? '#ffffff' : '#E2E8F0', 
-                minWidth: 100, 
-                maxWidth: 100, 
+                minWidth: 120, 
+                maxWidth: 160, 
                 overflow: 'hidden', 
                 textOverflow: 'ellipsis', 
                 whiteSpace: 'nowrap', 
@@ -93,7 +100,7 @@ export default function CompanyChart({ data, showAll }: Props) {
                   background: color, 
                   borderRadius: 99, 
                   transition: 'width 0.8s ease',
-                  boxShadow: `0 0 6px ${color}80`,
+                  boxShadow: `0 0 6px ${color}40`,
                 }} />
               </div>
 
@@ -122,9 +129,9 @@ export default function CompanyChart({ data, showAll }: Props) {
               <div key={co.company} style={{ 
                 padding: '16px 12px', 
                 borderRadius: 14, 
-                background: 'rgba(255,255,255,0.01)',
-                border: `1px solid ${color}30`,
-                boxShadow: `inset 0 0 8px ${color}10`,
+                background: 'rgba(255,255,255,0.008)',
+                border: `1px solid ${color}20`,
+                boxShadow: `inset 0 0 8px ${color}08`,
                 textAlign: 'center' 
               }}>
                 <div style={{ 
@@ -141,9 +148,9 @@ export default function CompanyChart({ data, showAll }: Props) {
                   fontSize: 24, 
                   fontWeight: 800, 
                   color: color, 
-                  fontFamily: "'Space Grotesk', sans-serif", 
-                  letterSpacing: '-0.02em',
-                  textShadow: `0 0 8px ${color}30`,
+                  fontFamily: "'Outfit', sans-serif", 
+                  letterSpacing: '-0.03em',
+                  textShadow: `0 0 8px ${color}20`,
                 }}>
                   {co.count}
                 </div>

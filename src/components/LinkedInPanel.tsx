@@ -28,14 +28,13 @@ export default function LinkedInPanel({ connectCTA, followCTA, otherCTA, validPr
   const userAccents = ['#00A3FF', '#B55FE6', '#00E5A3'];
 
   return (
-    <div style={{ 
-      background: 'rgba(11, 22, 40, 0.6)', 
-      backdropFilter: 'blur(20px)',
-      border: '1px solid rgba(255, 255, 255, 0.05)',
-      borderRadius: 20, 
-      padding: '24px 28px',
-      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
-    }}>
+    <div 
+      className="glass-panel"
+      style={{ 
+        padding: '24px 28px',
+        border: '1px solid rgba(255, 255, 255, 0.03)',
+      }}
+    >
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28, flexWrap: 'wrap', gap: 16 }}>
         <div>
@@ -136,7 +135,7 @@ export default function LinkedInPanel({ connectCTA, followCTA, otherCTA, validPr
 
               {/* Progress track */}
               <div style={{ height: 4, background: 'rgba(255,255,255,0.02)', borderRadius: 99, overflow: 'hidden', marginBottom: 12 }}>
-                <div style={{ height: '100%', width: `${pct}%`, background: t.accent, borderRadius: 99, boxShadow: `0 0 6px ${t.accent}` }} />
+                <div style={{ height: '100%', width: `${pct}%`, background: t.accent, borderRadius: 99, boxShadow: `0 0 6px ${t.accent}30` }} />
               </div>
 
               <p style={{ fontSize: 11, color: '#6F8094', lineHeight: 1.5, fontWeight: 500 }}>{t.desc}</p>
@@ -229,7 +228,7 @@ export default function LinkedInPanel({ connectCTA, followCTA, otherCTA, validPr
                   </div>
                   {/* Progress track */}
                   <div style={{ height: 4, background: 'rgba(255,255,255,0.02)', borderRadius: 99, overflow: 'hidden' }}>
-                    <div style={{ height: '100%', width: `${pct}%`, background: accent, borderRadius: 99, boxShadow: `0 0 6px ${accent}80` }} />
+                    <div style={{ height: '100%', width: `${pct}%`, background: accent, borderRadius: 99, boxShadow: `0 0 6px ${accent}40` }} />
                   </div>
                 </div>
               );

@@ -20,14 +20,13 @@ export default function DiagnosticsPanel({ missingProfile, notInterested, noAssi
   ];
 
   return (
-    <div style={{ 
-      background: 'rgba(11, 22, 40, 0.6)', 
-      backdropFilter: 'blur(20px)',
-      border: '1px solid rgba(255, 255, 255, 0.05)',
-      borderRadius: 20, 
-      padding: '24px 28px',
-      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
-    }}>
+    <div 
+      className="glass-panel"
+      style={{ 
+        padding: '24px 28px',
+        border: '1px solid rgba(255, 255, 255, 0.03)',
+      }}
+    >
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
         <div>
@@ -69,10 +68,10 @@ export default function DiagnosticsPanel({ missingProfile, notInterested, noAssi
             alignItems: 'center', 
             justifyContent: 'center', 
           }}>
-            <div style={{ fontSize: 18, fontWeight: 800, color: '#ffffff', fontFamily: "'Space Grotesk', sans-serif" }}>
+            <div style={{ fontSize: 20, fontWeight: 800, color: '#ffffff', fontFamily: "'Outfit', sans-serif", letterSpacing: '-0.02em' }}>
               {totalIssues.toLocaleString()}
             </div>
-            <div style={{ fontSize: 8, color: '#6F8094', marginTop: 2, letterSpacing: '0.05em', fontWeight: 800 }}>BLOCKED</div>
+            <div style={{ fontSize: 8, color: '#6F8094', marginTop: 2, letterSpacing: '0.12em', fontWeight: 800 }}>BLOCKED</div>
           </div>
         </div>
 
@@ -97,7 +96,7 @@ export default function DiagnosticsPanel({ missingProfile, notInterested, noAssi
                     height: 8, 
                     borderRadius: '50%', 
                     background: item.accent, 
-                    boxShadow: `0 0 6px ${item.accent}` 
+                    boxShadow: `0 0 6px ${item.accent}80` 
                   }} />
                   <div>
                     <div style={{ fontSize: 12, fontWeight: 700, color: '#ffffff' }}>{item.label}</div>

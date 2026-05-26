@@ -6,26 +6,26 @@ interface Props {
   data: ActionedByStats[];
 }
 
-const CYBER_COLORS = ['#B55FE6', '#00A3FF', '#00E5A3', '#FFB800', '#FF5B84', '#FF7D00'];
-const ACTION_LABELS = ['Messaged', 'Connected', 'Replied', 'Meeting Booked', 'Not Interested', 'Follow Up'];
+const CYBER_COLORS = ['#B55FE6', '#00A3FF', '#00E5A3', '#FFB800', '#FF5B84', '#FF7D00', '#EF4444'];
+const ACTION_LABELS = ['Messaged', 'Connected', 'Replied', 'Meeting Booked', 'Not Interested', 'Follow Up', 'Issue'];
 
 const Tip = ({ active, payload, label }: { active?: boolean; payload?: { name: string; value: number; fill: string }[]; label?: string }) => {
   if (!active || !payload?.length) return null;
   return (
     <div style={{ 
-      background: 'rgba(10, 20, 38, 0.95)', 
-      border: '1px solid rgba(255,255,255,0.08)', 
+      background: 'rgba(10, 16, 28, 0.95)', 
+      border: '1px solid rgba(255,255,255,0.06)', 
       borderRadius: 12, 
       padding: '10px 14px', 
       fontSize: 12,
-      boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
+      boxShadow: '0 12px 32px rgba(0,0,0,0.5)',
       color: '#ffffff',
       minWidth: 160
     }}>
       <div style={{ fontWeight: 700, marginBottom: 8, fontFamily: "'Space Grotesk', sans-serif" }}>{label}</div>
       {payload.map(p => (
         <div key={p.name} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, marginBottom: 3 }}>
-          <span style={{ color: '#A0AEC0' }}>{p.name}</span>
+          <span style={{ color: '#6F8094' }}>{p.name}</span>
           <span style={{ color: p.fill, fontWeight: 700 }}>{p.value?.toLocaleString()}</span>
         </div>
       ))}
@@ -44,18 +44,18 @@ export default function ActionedByChart({ data }: Props) {
     'Meeting Booked': d.meetingBooked,
     'Not Interested': d.notInterested,
     'Follow Up': d.followUp,
+    'Issue': d.issue,
     total: d.total,
   }));
 
   return (
-    <div style={{ 
-      background: 'rgba(11, 22, 40, 0.6)', 
-      backdropFilter: 'blur(20px)',
-      border: '1px solid rgba(255, 255, 255, 0.05)',
-      borderRadius: 20, 
-      padding: '24px 28px',
-      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
-    }}>
+    <div 
+      className="glass-panel"
+      style={{ 
+        padding: '24px 28px',
+        border: '1px solid rgba(255, 255, 255, 0.03)',
+      }}
+    >
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
         <div>
@@ -95,7 +95,7 @@ export default function ActionedByChart({ data }: Props) {
             {data.map((user, idx) => {
               const pct = totalActions ? Math.round((user.total / totalActions) * 100) : 0;
               const color = CYBER_COLORS[idx % CYBER_COLORS.length];
-              const subActions = [user.messaged, user.connected, user.replied, user.meetingBooked, user.notInterested, user.followUp];
+              const subActions = [user.messaged, user.connected, user.replied, user.meetingBooked, user.notInterested, user.followUp, user.issue];
 
               return (
                 <div key={user.name} style={{ 
@@ -133,11 +133,11 @@ export default function ActionedByChart({ data }: Props) {
 
                   {/* Progress bar track */}
                   <div style={{ height: 4, background: 'rgba(255,255,255,0.02)', borderRadius: 99, overflow: 'hidden', marginBottom: 12 }}>
-                    <div style={{ height: '100%', width: `${pct}%`, background: color, borderRadius: 99, boxShadow: `0 0 6px ${color}` }} />
+                    <div style={{ height: '100%', width: `${pct}%`, background: color, borderRadius: 99, boxShadow: `0 0 6px ${color}30` }} />
                   </div>
 
                   {/* Actions sub list grid */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 6 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 6 }}>
                     {subActions.map((val, i) => (
                       <div key={ACTION_LABELS[i]} style={{ 
                         textAlign: 'center', 

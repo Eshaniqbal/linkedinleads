@@ -12,22 +12,25 @@ interface Props {
   setFilterAssignee: (a: string) => void;
   filterCategory: string;
   setFilterCategory: (c: string) => void;
+  filterAction: string;
+  setFilterAction: (a: string) => void;
   assigneeStats: AssigneeStats[];
   categoryBreakdown: CategoryBreakdown[];
   onUpdateLead: (rowIndex: number, field: 'action' | 'actioned_by' | 'assigned_to', value: string) => Promise<void>;
 }
 
-const ACTION_OPTIONS = ['', 'Select', 'Messaged', 'Connected', 'Replied', 'Meeting Booked', 'Not Interested', 'Follow Up'];
+const ACTION_OPTIONS = ['', 'Select', 'Messaged', 'Connected', 'Replied', 'Meeting Booked', 'Not Interested', 'Follow Up', 'Issue'];
 
-const ACTION_STYLE: Record<string, { bg: string; color: string; border: string }> = {
-  '': { bg: 'rgba(255,255,255,0.02)', color: '#6F8094', border: 'rgba(255,255,255,0.05)' },
-  'Select': { bg: 'rgba(0, 163, 255, 0.08)', color: '#00A3FF', border: 'rgba(0, 163, 255, 0.2)' },
-  'Messaged': { bg: 'rgba(181, 95, 230, 0.08)', color: '#B55FE6', border: 'rgba(181, 95, 230, 0.2)' },
-  'Connected': { bg: 'rgba(0, 229, 163, 0.08)', color: '#00E5A3', border: 'rgba(0, 229, 163, 0.2)' },
-  'Replied': { bg: 'rgba(0, 240, 255, 0.08)', color: '#00F0FF', border: 'rgba(0, 240, 255, 0.2)' },
-  'Meeting Booked': { bg: 'rgba(255, 184, 0, 0.08)', color: '#FFB800', border: 'rgba(255, 184, 0, 0.2)' },
-  'Not Interested': { bg: 'rgba(255, 91, 132, 0.08)', color: '#FF5B84', border: 'rgba(255, 91, 132, 0.2)' },
-  'Follow Up': { bg: 'rgba(255, 125, 0, 0.08)', color: '#FF7D00', border: 'rgba(255, 125, 0, 0.2)' },
+const ACTION_STYLE: Record<string, { bg: string; color: string; border: string; dot: string }> = {
+  '': { bg: 'rgba(255,255,255,0.01)', color: '#6F8094', border: 'rgba(255,255,255,0.03)', dot: '#6F8094' },
+  'Select': { bg: 'rgba(0, 163, 255, 0.08)', color: '#00A3FF', border: 'rgba(0, 163, 255, 0.15)', dot: '#00A3FF' },
+  'Messaged': { bg: 'rgba(181, 95, 230, 0.08)', color: '#B55FE6', border: 'rgba(181, 95, 230, 0.15)', dot: '#B55FE6' },
+  'Connected': { bg: 'rgba(0, 229, 163, 0.08)', color: '#00E5A3', border: 'rgba(0, 229, 163, 0.15)', dot: '#00E5A3' },
+  'Replied': { bg: 'rgba(0, 240, 255, 0.08)', color: '#00F0FF', border: 'rgba(0, 240, 255, 0.15)', dot: '#00F0FF' },
+  'Meeting Booked': { bg: 'rgba(255, 184, 0, 0.08)', color: '#FFB800', border: 'rgba(255, 184, 0, 0.15)', dot: '#FFB800' },
+  'Not Interested': { bg: 'rgba(255, 91, 132, 0.08)', color: '#FF5B84', border: 'rgba(255, 91, 132, 0.15)', dot: '#FF5B84' },
+  'Follow Up': { bg: 'rgba(255, 125, 0, 0.08)', color: '#FF7D00', border: 'rgba(255, 125, 0, 0.15)', dot: '#FF7D00' },
+  'Issue': { bg: 'rgba(239, 68, 68, 0.08)', color: '#EF4444', border: 'rgba(239, 68, 68, 0.15)', dot: '#EF4444' },
 };
 
 type SavingMap = Record<string, 'saving' | 'saved' | 'error'>;
@@ -35,6 +38,7 @@ type SavingMap = Record<string, 'saving' | 'saved' | 'error'>;
 export default function LeadsTable({
   leads, allLeads, searchQuery, setSearchQuery,
   filterAssignee, setFilterAssignee, filterCategory, setFilterCategory,
+  filterAction, setFilterAction,
   onUpdateLead,
 }: Props) {
   const [page, setPage] = useState(1);
@@ -73,33 +77,32 @@ export default function LeadsTable({
   const uniqueCategories = [...new Set(allLeads.map(l => l.role_category).filter(Boolean))];
 
   const inputBase: React.CSSProperties = {
-    background: 'rgba(255, 255, 255, 0.02)', 
-    border: '1px solid rgba(255, 255, 255, 0.06)',
-    borderRadius: 10, 
+    background: 'rgba(255, 255, 255, 0.01)', 
+    border: '1px solid rgba(255, 255, 255, 0.04)',
+    borderRadius: 12, 
     fontSize: 13, 
     color: '#ffffff',
     outline: 'none', 
     fontFamily: "'Plus Jakarta Sans', sans-serif", 
     cursor: 'pointer',
-    transition: 'all 0.2s ease',
+    transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
 
       {/* Cyberglass Filters Control Bar */}
-      <div style={{
-        background: 'rgba(11, 22, 40, 0.6)', 
-        backdropFilter: 'blur(20px)',
-        border: '1px solid rgba(255, 255, 255, 0.05)',
-        borderRadius: 16, 
-        padding: '16px 24px',
-        display: 'flex', 
-        gap: 12, 
-        alignItems: 'center', 
-        flexWrap: 'wrap',
-        boxShadow: '0 4px 20px rgba(0,0,0,0.25)',
-      }}>
+      <div 
+        className="glass-panel"
+        style={{
+          padding: '16px 24px',
+          display: 'flex', 
+          gap: 12, 
+          alignItems: 'center', 
+          flexWrap: 'wrap',
+          border: '1px solid rgba(255, 255, 255, 0.03)',
+        }}
+      >
         {/* Search */}
         <div style={{ position: 'relative', flex: '1 1 260px' }}>
           <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', fontSize: 13, opacity: 0.5 }}>🔍</span>
@@ -118,8 +121,8 @@ export default function LeadsTable({
           onChange={e => { setFilterAssignee(e.target.value); setPage(1); }}
           style={{ ...inputBase, padding: '10px 16px', minWidth: 150 }}
         >
-          <option value="all" style={{ background: '#0B1628' }}>All Assignees</option>
-          {uniqueAssignees.map(a => <option key={a} value={a} style={{ background: '#0B1628' }}>{a}</option>)}
+          <option value="all" style={{ background: '#0A101C' }}>All Assignees</option>
+          {uniqueAssignees.map(a => <option key={a} value={a} style={{ background: '#0A101C' }}>{a}</option>)}
         </select>
 
         {/* Categories Dropdown */}
@@ -128,39 +131,52 @@ export default function LeadsTable({
           onChange={e => { setFilterCategory(e.target.value); setPage(1); }}
           style={{ ...inputBase, padding: '10px 16px', minWidth: 180 }}
         >
-          <option value="all" style={{ background: '#0B1628' }}>All Categories</option>
-          {uniqueCategories.map(c => <option key={c} value={c} style={{ background: '#0B1628' }}>{c}</option>)}
+          <option value="all" style={{ background: '#0A101C' }}>All Categories</option>
+          {uniqueCategories.map(c => <option key={c} value={c} style={{ background: '#0A101C' }}>{c}</option>)}
+        </select>
+
+        {/* Action / Issue Dropdown */}
+        <select 
+          value={filterAction} 
+          onChange={e => { setFilterAction(e.target.value); setPage(1); }}
+          style={{ ...inputBase, padding: '10px 16px', minWidth: 160 }}
+        >
+          <option value="all" style={{ background: '#0A101C' }}>All Actions</option>
+          <option value="Pending" style={{ background: '#0A101C' }}>Pending Outreach</option>
+          {ACTION_OPTIONS.filter(o => o && o !== 'Select').map(opt => (
+            <option key={opt} value={opt} style={{ background: '#0A101C' }}>{opt}</option>
+          ))}
         </select>
 
         {/* Counter Badge */}
         <div style={{ 
           marginLeft: 'auto', 
           fontSize: 12, 
-          color: '#A0AEC0',
+          color: '#6F8094',
           background: 'rgba(255,255,255,0.01)',
           border: '1px solid rgba(255,255,255,0.03)',
           padding: '8px 14px',
-          borderRadius: 8,
-          fontWeight: 600,
+          borderRadius: 10,
+          fontWeight: 700,
           fontFamily: "'Space Grotesk', sans-serif"
         }}>
           Matches: <span style={{ color: '#00A3FF', fontWeight: 800 }}>{leads.length.toLocaleString()}</span>
         </div>
 
         {/* Reset Filter Button */}
-        {(searchQuery || filterAssignee !== 'all' || filterCategory !== 'all') && (
+        {(searchQuery || filterAssignee !== 'all' || filterCategory !== 'all' || filterAction !== 'all') && (
           <button 
-            onClick={() => { setSearchQuery(''); setFilterAssignee('all'); setFilterCategory('all'); setPage(1); }}
+            onClick={() => { setSearchQuery(''); setFilterAssignee('all'); setFilterCategory('all'); setFilterAction('all'); setPage(1); }}
             style={{
               padding: '10px 16px', 
-              borderRadius: 8,
+              borderRadius: 10,
               cursor: 'pointer',
               background: 'rgba(255, 91, 132, 0.1)',
               color: '#FF5B84',
               fontSize: 12,
               fontWeight: 700,
               fontFamily: "'Plus Jakarta Sans', sans-serif",
-              border: '1px solid rgba(255, 91, 132, 0.2)',
+              border: '1px solid rgba(255, 91, 132, 0.15)',
               transition: 'all 0.15s ease',
             }}
           >
@@ -177,27 +193,25 @@ export default function LeadsTable({
           fontSize: 12, 
           fontWeight: 700,
           background: 'rgba(0, 163, 255, 0.08)', 
-          border: '1px solid rgba(0, 163, 255, 0.2)',
+          border: '1px solid rgba(0, 163, 255, 0.15)',
           color: '#ffffff', 
           display: 'flex', 
           alignItems: 'center', 
           gap: 8,
           fontFamily: "'Space Grotesk', sans-serif",
         }}>
-          <span style={{ animation: 'spin 1.2s linear infinite', display: 'inline-block' }}>⟳</span>
+          <span style={{ animation: 'spinSlow 1.2s linear infinite', display: 'inline-block' }}>⟳</span>
           Saving edits to CSV...
         </div>
       )}
 
       {/* Cyberglass Table Container */}
-      <div style={{
-        background: 'rgba(11, 22, 40, 0.6)', 
-        backdropFilter: 'blur(20px)',
-        border: '1px solid rgba(255, 255, 255, 0.05)',
-        borderRadius: 20, 
-        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
-        overflow: 'hidden',
-      }}>
+      <div 
+        className="glass-panel"
+        style={{
+          border: '1px solid rgba(255, 255, 255, 0.03)',
+        }}
+      >
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
@@ -221,7 +235,7 @@ export default function LeadsTable({
                       textAlign: 'left',
                       fontSize: 10, 
                       fontWeight: 800, 
-                      letterSpacing: '0.1em',
+                      letterSpacing: '0.12em',
                       textTransform: 'uppercase', 
                       color: '#6F8094',
                       cursor: col.field ? 'pointer' : 'default',
@@ -249,7 +263,7 @@ export default function LeadsTable({
                   <tr 
                     key={lead._rowIndex}
                     style={{ 
-                      borderBottom: '1px solid rgba(255,255,255,0.02)',
+                      borderBottom: '1px solid rgba(255,255,255,0.015)',
                       transition: 'background 0.15s ease',
                     }}
                     onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.01)'}
@@ -259,7 +273,7 @@ export default function LeadsTable({
                     <td style={{ 
                       padding: '14px 16px', 
                       fontSize: 11, 
-                      color: '#4A5568', 
+                      color: '#4A5D75', 
                       fontWeight: 700, 
                       fontFamily: "'Space Grotesk', sans-serif" 
                     }}>
@@ -274,7 +288,7 @@ export default function LeadsTable({
                     {/* Name/Title */}
                     <td style={{ padding: '14px 16px', maxWidth: 240 }}>
                       <div style={{ fontSize: 13, fontWeight: 600, color: '#ffffff', marginBottom: 2 }}>{lead.name || '—'}</div>
-                      <div style={{ fontSize: 11, color: '#A0AEC0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 500 }}>
+                      <div style={{ fontSize: 11, color: '#6F8094', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 500 }}>
                         {lead.title}
                       </div>
                     </td>
@@ -288,16 +302,16 @@ export default function LeadsTable({
                         borderRadius: 6, 
                         fontSize: 10, 
                         fontWeight: 700,
-                        background: 'rgba(255,255,255,0.02)', 
+                        background: 'rgba(255,255,255,0.01)', 
                         color: '#E2E8F0', 
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        border: '1px solid rgba(255,255,255,0.04)',
                       }}>
                         {lead.role_category || 'Uncategorized'}
                       </span>
                     </td>
 
                     {/* Region */}
-                    <td style={{ padding: '14px 16px', fontSize: 12, color: '#A0AEC0', fontWeight: 600 }}>
+                    <td style={{ padding: '14px 16px', fontSize: 12, color: '#6F8094', fontWeight: 600 }}>
                       {lead.region || '—'}
                     </td>
 
@@ -318,7 +332,7 @@ export default function LeadsTable({
                             textDecoration: 'none',
                             padding: '4px 10px',
                             background: 'rgba(0, 163, 255, 0.08)',
-                            border: '1px solid rgba(0, 163, 255, 0.2)',
+                            border: '1px solid rgba(0, 163, 255, 0.15)',
                             borderRadius: 6,
                             transition: 'all 0.15s ease'
                           }}
@@ -339,7 +353,7 @@ export default function LeadsTable({
                           onChange={e => handleUpdate(lead._rowIndex, 'assigned_to', e.target.value)}
                           style={{
                             backgroundColor: 'rgba(255,255,255,0.01)', 
-                            border: '1px solid rgba(255,255,255,0.05)',
+                            border: '1px solid rgba(255,255,255,0.04)',
                             borderRadius: 8, 
                             padding: '6px 26px 6px 10px',
                             fontSize: 12, 
@@ -355,11 +369,11 @@ export default function LeadsTable({
                             fontWeight: 600,
                           }}
                         >
-                          <option value="" style={{ background: '#0B1628' }}>— Unassigned</option>
-                          <option value="Eshan" style={{ background: '#0B1628' }}>Eshan</option>
-                          <option value="Junaid Manzoor" style={{ background: '#0B1628' }}>Junaid Manzoor</option>
+                          <option value="" style={{ background: '#0A101C' }}>— Unassigned</option>
+                          <option value="Eshan" style={{ background: '#0A101C' }}>Eshan</option>
+                          <option value="Junaid Manzoor" style={{ background: '#0A101C' }}>Junaid Manzoor</option>
                         </select>
-                        {saving[assKey] === 'saving' && <span style={{ fontSize: 12, color: '#00A3FF', animation: 'spin 1.5s linear infinite' }}>⟳</span>}
+                        {saving[assKey] === 'saving' && <span style={{ fontSize: 12, color: '#00A3FF', animation: 'spinSlow 1.5s linear infinite' }}>⟳</span>}
                         {saving[assKey] === 'saved' && <span style={{ fontSize: 12, color: '#00E5A3', fontWeight: 800 }}>✓</span>}
                       </div>
                     </td>
@@ -383,7 +397,7 @@ export default function LeadsTable({
                           }}
                           style={{
                             backgroundColor: 'rgba(255,255,255,0.01)', 
-                            border: '1px solid rgba(255,255,255,0.05)',
+                            border: '1px solid rgba(255,255,255,0.04)',
                             borderRadius: 8, 
                             padding: '6px 10px', 
                             fontSize: 12,
@@ -394,7 +408,7 @@ export default function LeadsTable({
                             fontWeight: 600,
                           }}
                         />
-                        {saving[acByKey] === 'saving' && <span style={{ fontSize: 12, color: '#00A3FF', animation: 'spin 1.5s linear infinite' }}>⟳</span>}
+                        {saving[acByKey] === 'saving' && <span style={{ fontSize: 12, color: '#00A3FF', animation: 'spinSlow 1.5s linear infinite' }}>⟳</span>}
                         {saving[acByKey] === 'saved' && <span style={{ fontSize: 12, color: '#00E5A3', fontWeight: 800 }}>✓</span>}
                       </div>
                     </td>
@@ -424,12 +438,12 @@ export default function LeadsTable({
                           }}
                         >
                           {ACTION_OPTIONS.map(opt => (
-                            <option key={opt} value={opt} style={{ background: '#0B1628', color: '#ffffff' }}>
+                            <option key={opt} value={opt} style={{ background: '#0A101C', color: '#ffffff' }}>
                               {opt || 'Pending'}
                             </option>
                           ))}
                         </select>
-                        {saving[actionKey] === 'saving' && <span style={{ fontSize: 12, color: '#00A3FF', animation: 'spin 1.5s linear infinite' }}>⟳</span>}
+                        {saving[actionKey] === 'saving' && <span style={{ fontSize: 12, color: '#00A3FF', animation: 'spinSlow 1.5s linear infinite' }}>⟳</span>}
                         {saving[actionKey] === 'saved' && <span style={{ fontSize: 11, color: '#00E5A3', fontWeight: 800 }}>✓</span>}
                       </div>
                     </td>
@@ -461,7 +475,7 @@ export default function LeadsTable({
                 padding: '6px 12px', 
                 fontSize: 12, 
                 borderRadius: 8,
-                border: '1px solid rgba(255,255,255,0.05)',
+                border: '1px solid rgba(255,255,255,0.04)',
                 background: 'transparent',
                 color: page === 1 ? '#374151' : '#E2E8F0', 
                 fontFamily: 'Inter, sans-serif',
@@ -485,7 +499,7 @@ export default function LeadsTable({
                     padding: '6px 12px', 
                     fontSize: 12, 
                     borderRadius: 8, 
-                    border: isCurrent ? '1px solid #00A3FF' : '1px solid rgba(255,255,255,0.05)',
+                    border: isCurrent ? '1px solid #00A3FF' : '1px solid rgba(255,255,255,0.04)',
                     cursor: 'pointer',
                     background: isCurrent ? 'rgba(0, 163, 255, 0.1)' : 'transparent',
                     color: isCurrent ? '#00A3FF' : '#A0AEC0', 
@@ -505,7 +519,7 @@ export default function LeadsTable({
                 padding: '6px 12px', 
                 fontSize: 12, 
                 borderRadius: 8,
-                border: '1px solid rgba(255,255,255,0.05)',
+                border: '1px solid rgba(255,255,255,0.04)',
                 background: 'transparent',
                 color: page === totalPages ? '#374151' : '#E2E8F0', 
                 fontFamily: 'Inter, sans-serif',

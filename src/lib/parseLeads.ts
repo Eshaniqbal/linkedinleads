@@ -52,6 +52,7 @@ export interface ActionedByStats {
   meetingBooked: number;
   notInterested: number;
   followUp: number;
+  issue: number;
 }
 
 export interface CompanyData {
@@ -150,7 +151,6 @@ export function processLeads(data: Lead[]): {
   // Who performed outreach (actioned_by stats)
   const actionedByMap: Record<string, Record<string, number>> = {};
   data.forEach(r => {
-    // Only track if an action is performed and actioned_by is present
     const name = r.actioned_by && r.actioned_by.trim() !== '' ? r.actioned_by.trim() : 'Unallocated';
     if (!actionedByMap[name]) actionedByMap[name] = {};
     const action = r.action || 'Pending';
@@ -168,6 +168,7 @@ export function processLeads(data: Lead[]): {
       meetingBooked: actions['Meeting Booked'] || 0,
       notInterested: actions['Not Interested'] || 0,
       followUp: actions['Follow Up'] || 0,
+      issue: actions['Issue'] || 0,
     }))
     .sort((a, b) => b.total - a.total);
 

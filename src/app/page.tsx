@@ -76,6 +76,19 @@ export default function Home() {
   const filteredLeads = useMemo(() => {
     return leads.map((l, i) => ({ ...l, _rowIndex: i })).filter(l => {
       const q = searchQuery.toLowerCase();
+      
+      // A contact is processed if they have an active outreach status/action set.
+      const isProcessed = !!(l.action && l.action.trim() !== '' && l.action !== 'Select');
+      
+      // In the "All Leads" view (unprocessed), hide contacts that have already been processed
+      if (activeTab === 'leads' && isProcessed) {
+        return false;
+      }
+      // In the "Processed" view, only show contacts that have been processed
+      if (activeTab === 'processed' && !isProcessed) {
+        return false;
+      }
+
       const actionMatch = filterAction === 'all' 
         ? true 
         : filterAction === 'Pending' 
@@ -86,7 +99,7 @@ export default function Home() {
         && (filterCategory === 'all' || l.role_category === filterCategory)
         && actionMatch;
     });
-  }, [leads, searchQuery, filterAssignee, filterCategory, filterAction]);
+  }, [leads, searchQuery, filterAssignee, filterCategory, filterAction, activeTab]);
 
   if (loading) return <LoadingScreen />;
   if (!processed) return null;
@@ -307,7 +320,7 @@ export default function Home() {
         )}
 
         {/* ── LEADS VIEW ── */}
-        {activeTab === 'leads' && (
+        {(activeTab === 'leads' || activeTab === 'processed') && (
           <LeadsTable
             leads={filteredLeads as (Lead & { _rowIndex: number })[]}
             allLeads={leads}

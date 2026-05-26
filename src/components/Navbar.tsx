@@ -1,9 +1,10 @@
 'use client';
 
 const TABS = [
-  { id: 'overview', label: 'Overview', icon: '📊' },
-  { id: 'leads', label: 'All Leads', icon: '👥' },
-  { id: 'analytics', label: 'Analytics', icon: '📈' },
+  { id: 'overview', label: 'Overview', icon: '' },
+  { id: 'leads', label: 'All Leads', icon: '' },
+  { id: 'processed', label: 'Processed', icon: '' },
+  { id: 'analytics', label: 'Analytics', icon: '' },
 ];
 
 interface Props { 

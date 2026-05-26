@@ -25,7 +25,7 @@ export default function Home() {
   const [filterAction, setFilterAction] = useState('all');
 
   useEffect(() => {
-    fetch('/leads.csv')
+    fetch('/api/get-leads')
       .then(r => r.text())
       .then(csv => {
         const result = Papa.parse(csv, {

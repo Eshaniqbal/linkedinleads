@@ -1,24 +1,33 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap');
 
 :root {
-  --bg-primary: #FCFCF9;
+  --bg-primary: #F8FAFC;
   --bg-secondary: #FFFFFF;
-  --bg-tertiary: #F3F3EF;
+  --bg-tertiary: #F1F5F9;
   
-  --border-thick: 2.5px solid #000000;
-  --border-thin: 1.5px solid #000000;
+  --border-main: 1px solid #E2E8F0;
+  --border-focus: 1px solid #3B82F6;
   
-  --color-primary: #000000;
-  --color-accent-blue: #3366FF;
-  --color-accent-purple: #9933FF;
-  --color-accent-mint: #00CC66;
-  --color-accent-orange: #FF7D00;
-  --color-accent-rose: #FF3366;
-  --color-accent-amber: #FFD200;
+  --color-primary: #1E293B;
+  --color-accent-blue: #2563EB;
+  --color-accent-purple: #7C3AED;
+  --color-accent-mint: #059669;
+  --color-accent-orange: #EA580C;
+  --color-accent-rose: #E11D48;
+  --color-accent-amber: #D97706;
   
-  --text-main: #000000;
-  --text-muted: #4A4A4A;
-  --text-dimmed: #7E7E7E;
+  --text-main: #0F172A;
+  --text-muted: #475569;
+  --text-dimmed: #94A3B8;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
 }
 
 * { 
@@ -35,47 +44,45 @@ html {
 body {
   background: var(--bg-primary);
   color: var(--text-main);
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   overflow-x: hidden;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Stark Neobrutalist custom scrollbar */
+/* Modern clean scrollbar */
 ::-webkit-scrollbar { 
-  width: 10px; 
-  height: 10px; 
+  width: 8px; 
+  height: 8px; 
 }
 
 ::-webkit-scrollbar-track { 
   background: var(--bg-primary); 
-  border-left: var(--border-thick);
 }
 
 ::-webkit-scrollbar-thumb { 
-  background: #000000; 
-  border: 1px solid var(--bg-primary);
+  background: var(--text-dimmed); 
+  border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover { 
-  background: var(--color-accent-blue); 
+  background: var(--text-muted); 
 }
 
-/* Stark Neobrutalist panel styling */
+/* Professional panel styling */
 .glass-panel {
   background: var(--bg-secondary);
-  border: var(--border-thick);
-  border-radius: 0px; /* Neobrutalist sharp edge standard */
-  box-shadow: 5px 5px 0px #000000;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  border: var(--border-main);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s ease;
   position: relative;
   overflow: hidden;
 }
 
 .glass-panel:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 7px 7px 0px #000000;
+  box-shadow: var(--shadow-md);
 }
 
 /* Animations */
@@ -89,6 +96,6 @@ body {
 }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(15px); }
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }

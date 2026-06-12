@@ -6,27 +6,27 @@ interface Props {
   data: ActionedByStats[];
 }
 
-const CYBER_COLORS = ['#000000', '#1C1C1C', '#383838', '#555555', '#717171', '#8E8E8E', '#AAAAAA'];
+const MODERN_COLORS = ['#2563EB', '#7C3AED', '#059669', '#EA580C', '#E11D48', '#D97706', '#475569'];
 const ACTION_LABELS = ['Messaged', 'Connected', 'Replied', 'Meeting Booked', 'Not Interested', 'Follow Up', 'Issue'];
 
 const Tip = ({ active, payload, label }: { active?: boolean; payload?: { name: string; value: number; fill: string }[]; label?: string }) => {
   if (!active || !payload?.length) return null;
   return (
     <div style={{ 
-      background: '#FFFFFF', 
-      border: '2.5px solid #000000', 
-      borderRadius: 0, 
-      padding: '10px 14px', 
+      background: 'var(--bg-secondary)', 
+      border: 'var(--border-main)', 
+      borderRadius: 'var(--radius-md)', 
+      padding: '12px 16px', 
       fontSize: 12,
-      boxShadow: '4px 4px 0px #000000',
-      color: '#000000',
-      minWidth: 160
+      boxShadow: 'var(--shadow-md)',
+      color: 'var(--text-main)',
+      minWidth: 180
     }}>
-      <div style={{ fontWeight: 900, marginBottom: 8, fontFamily: "'Space Grotesk', sans-serif" }}>{label}</div>
+      <div style={{ fontWeight: 700, marginBottom: 8, fontFamily: "'Inter', sans-serif" }}>{label}</div>
       {payload.map(p => (
-        <div key={p.name} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, marginBottom: 3 }}>
-          <span style={{ color: '#4A4A4A', fontWeight: 700 }}>{p.name}</span>
-          <span style={{ color: '#000000', fontWeight: 900 }}>{p.value?.toLocaleString()}</span>
+        <div key={p.name} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, marginBottom: 4 }}>
+          <span style={{ color: 'var(--text-muted)', fontWeight: 500 }}>{p.name}</span>
+          <span style={{ color: 'var(--text-main)', fontWeight: 700 }}>{p.value?.toLocaleString()}</span>
         </div>
       ))}
     </div>
@@ -52,36 +52,33 @@ export default function ActionedByChart({ data }: Props) {
     <div 
       style={{ 
         padding: '24px 28px',
-        background: '#FFFFFF',
-        border: '2.5px solid #000000',
-        borderRadius: 0,
-        boxShadow: '5px 5px 0px #000000',
-        transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+        background: 'var(--bg-secondary)',
+        border: 'var(--border-main)',
+        borderRadius: 'var(--radius-lg)',
+        boxShadow: 'var(--shadow-sm)',
+        transition: 'all 0.2s ease',
       }}
       onMouseEnter={e => {
-        e.currentTarget.style.transform = 'translate(-2px, -2px)';
-        e.currentTarget.style.boxShadow = '7px 7px 0px #000000';
+        e.currentTarget.style.boxShadow = 'var(--shadow-md)';
       }}
       onMouseLeave={e => {
-        e.currentTarget.style.transform = 'translate(0, 0)';
-        e.currentTarget.style.boxShadow = '5px 5px 0px #000000';
+        e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
       }}
     >
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <div style={{ fontSize: 9, fontWeight: 900, color: '#000000', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 4 }}>Outreach Execution</div>
-          <div style={{ fontSize: 18, fontWeight: 900, color: '#000000', fontFamily: "'Space Grotesk', sans-serif", letterSpacing: '-0.01em' }}>Who Performed Outreach (Actioned By)</div>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: 4 }}>Outreach Execution</div>
+          <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-main)', fontFamily: "'Inter', sans-serif", letterSpacing: '-0.01em' }}>Operator Contributions</div>
         </div>
         <div style={{
           fontSize: 11,
-          color: '#ffffff',
-          background: '#000000',
-          border: '2px solid #000000',
+          color: 'var(--color-accent-blue)',
+          background: 'rgba(37, 99, 235, 0.1)',
+          border: '1px solid rgba(37, 99, 235, 0.2)',
           padding: '4px 10px',
-          borderRadius: 0,
-          fontWeight: 800,
-          boxShadow: '2px 2px 0px #000000'
+          borderRadius: 'var(--radius-md)',
+          fontWeight: 600,
         }}>
           {totalActions.toLocaleString()} Total Actions
         </div>
@@ -91,14 +88,14 @@ export default function ActionedByChart({ data }: Props) {
         <div style={{ 
           padding: '40px 20px', 
           textAlign: 'center', 
-          color: '#000000', 
+          color: 'var(--text-muted)', 
           fontSize: 13, 
-          fontWeight: 800,
-          border: '2.5px dashed #000000',
-          borderRadius: 0,
-          background: '#FCFCF9'
+          fontWeight: 500,
+          border: '1px dashed var(--border-main)',
+          borderRadius: 'var(--radius-lg)',
+          background: 'var(--bg-tertiary)'
         }}>
-          No actions logged yet in the database. Open the "All Leads" tab to assign actions!
+          No actions logged yet. Start by assigning actions in the All Leads tab!
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -106,47 +103,45 @@ export default function ActionedByChart({ data }: Props) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {data.map((user, idx) => {
               const pct = totalActions ? Math.round((user.total / totalActions) * 100) : 0;
-              const color = CYBER_COLORS[idx % CYBER_COLORS.length];
+              const color = MODERN_COLORS[idx % MODERN_COLORS.length];
               const subActions = [user.messaged, user.connected, user.replied, user.meetingBooked, user.notInterested, user.followUp, user.issue];
 
               return (
                 <div key={user.name} style={{ 
                   padding: '16px', 
-                  borderRadius: 0, 
-                  background: '#FCFCF9', 
-                  border: '2.5px solid #000000',
-                  boxShadow: '3px 3px 0px #000000'
+                  borderRadius: 'var(--radius-lg)', 
+                  background: 'var(--bg-tertiary)', 
+                  border: 'var(--border-main)',
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <div style={{ 
                         width: 28, 
                         height: 28, 
-                        border: '2px solid #000000', 
+                        borderRadius: 'var(--radius-sm)', 
                         background: color, 
                         display: 'flex', 
                         alignItems: 'center', 
                         justifyContent: 'center', 
                         fontSize: 12, 
-                        fontWeight: 900, 
+                        fontWeight: 700, 
                         color: '#ffffff',
-                        boxShadow: '2px 2px 0px #000000' 
                       }}>
                         {user.name.charAt(0).toUpperCase()}
                       </div>
                       <div>
-                        <div style={{ fontSize: 13, fontWeight: 800, color: '#000000' }}>{user.name}</div>
-                        <div style={{ fontSize: 10, color: '#4A4A4A', marginTop: 1, fontWeight: 700 }}>{pct}% execution contribution</div>
+                        <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-main)' }}>{user.name}</div>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 1, fontWeight: 500 }}>{pct}% outreach contribution</div>
                       </div>
                     </div>
-                    <div style={{ fontSize: 20, fontWeight: 900, color: '#000000', fontFamily: "'Space Grotesk', sans-serif" }}>
+                    <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--text-main)', fontFamily: "'Inter', sans-serif" }}>
                       {user.total.toLocaleString()}
                     </div>
                   </div>
 
                   {/* Progress bar track */}
-                  <div style={{ height: 6, background: '#FFFFFF', border: '1.5px solid #000000', borderRadius: 0, overflow: 'hidden', marginBottom: 12 }}>
-                    <div style={{ height: '100%', width: `${pct}%`, background: color }} />
+                  <div style={{ height: 6, background: 'var(--bg-secondary)', borderRadius: 3, overflow: 'hidden', marginBottom: 12 }}>
+                    <div style={{ height: '100%', width: `${pct}%`, background: color, borderRadius: 3 }} />
                   </div>
 
                   {/* Actions sub list grid */}
@@ -155,12 +150,12 @@ export default function ActionedByChart({ data }: Props) {
                       <div key={ACTION_LABELS[i]} style={{ 
                         textAlign: 'center', 
                         padding: '6px 2px', 
-                        borderRadius: 0, 
-                        background: '#FFFFFF',
-                        border: '1.5px solid #000000',
+                        borderRadius: 'var(--radius-sm)', 
+                        background: 'var(--bg-secondary)',
+                        border: 'var(--border-main)',
                       }}>
-                        <div style={{ fontSize: 11, fontWeight: 900, color: '#000000' }}>{val.toLocaleString()}</div>
-                        <div style={{ fontSize: 8, color: '#4A4A4A', marginTop: 2, textTransform: 'uppercase', fontWeight: 850 }}>
+                        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-main)' }}>{val.toLocaleString()}</div>
+                        <div style={{ fontSize: 8, color: 'var(--text-dimmed)', marginTop: 2, textTransform: 'uppercase', fontWeight: 600 }}>
                           {ACTION_LABELS[i].substring(0, 4)}
                         </div>
                       </div>
@@ -175,18 +170,17 @@ export default function ActionedByChart({ data }: Props) {
           <div style={{ height: 140 }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 0, right: 10, bottom: 0, left: -25 }}>
-                <XAxis dataKey="name" tick={{ fill: '#000000', fontSize: 11, fontFamily: 'Plus Jakarta Sans', fontWeight: 700 }} axisLine={{ stroke: '#000000', strokeWidth: 2 }} tickLine={false} />
-                <YAxis tick={{ fill: '#000000', fontSize: 11, fontFamily: 'Plus Jakarta Sans', fontWeight: 700 }} axisLine={{ stroke: '#000000', strokeWidth: 2 }} tickLine={false} />
-                <Tooltip content={<Tip />} cursor={{ fill: 'rgba(0,0,0,0.05)' }} />
+                <XAxis dataKey="name" tick={{ fill: 'var(--text-dimmed)', fontSize: 11, fontFamily: 'Inter', fontWeight: 500 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fill: 'var(--text-dimmed)', fontSize: 10, fontFamily: 'Inter', fontWeight: 500 }} axisLine={false} tickLine={false} />
+                <Tooltip content={<Tip />} cursor={{ fill: 'rgba(0,0,0,0.02)' }} />
                 {ACTION_LABELS.map((act, i) => (
                   <Bar 
                     key={act} 
                     dataKey={act} 
                     stackId="a" 
-                    fill={CYBER_COLORS[i % CYBER_COLORS.length]} 
-                    stroke="#000000"
-                    strokeWidth={1.5}
-                    maxBarSize={44} 
+                    fill={MODERN_COLORS[i % MODERN_COLORS.length]} 
+                    maxBarSize={32} 
+                    radius={i === ACTION_LABELS.length - 1 ? [4, 4, 0, 0] : [0, 0, 0, 0]}
                   />
                 ))}
               </BarChart>

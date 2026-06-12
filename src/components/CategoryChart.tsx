@@ -2,7 +2,7 @@
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import type { CategoryBreakdown } from '@/lib/parseLeads';
 
-const CYBER_COLORS = ['#000000', '#222222', '#444444', '#666666', '#888888', '#AAAAAA'];
+const MODERN_COLORS = ['#2563EB', '#7C3AED', '#059669', '#EA580C', '#E11D48', '#D97706'];
 
 interface Props { data: CategoryBreakdown[]; }
 
@@ -11,60 +11,57 @@ const Tip = ({ active, payload }: { active?: boolean; payload?: { payload: Categ
   const d = payload[0].payload;
   return (
     <div style={{ 
-      background: '#FFFFFF', 
-      border: '2.5px solid #000000', 
-      borderRadius: 0, 
+      background: 'var(--bg-secondary)', 
+      border: 'var(--border-main)', 
+      borderRadius: 'var(--radius-md)', 
       padding: '10px 14px', 
       fontSize: 12,
-      boxShadow: '4px 4px 0px #000000',
-      color: '#000000'
+      boxShadow: 'var(--shadow-md)',
+      color: 'var(--text-main)'
     }}>
-      <div style={{ fontWeight: 900, marginBottom: 4, fontFamily: "'Space Grotesk', sans-serif" }}>{d.name}</div>
-      <div style={{ color: '#4A4A4A', fontWeight: 700 }}>
-        Volume: <span style={{ color: '#000000', fontWeight: 900 }}>{d.count.toLocaleString()}</span> ({d.percentage}%)
+      <div style={{ fontWeight: 700, marginBottom: 4, fontFamily: "'Inter', sans-serif" }}>{d.name}</div>
+      <div style={{ color: 'var(--text-muted)', fontWeight: 500 }}>
+        Volume: <span style={{ color: 'var(--text-main)', fontWeight: 700 }}>{d.count.toLocaleString()}</span> ({d.percentage}%)
       </div>
     </div>
   );
 };
 
 export default function CategoryChart({ data }: Props) {
-  const chartData = data.filter(d => d.name).map((d, i) => ({ ...d, color: CYBER_COLORS[i % CYBER_COLORS.length] }));
+  const chartData = data.filter(d => d.name).map((d, i) => ({ ...d, color: MODERN_COLORS[i % MODERN_COLORS.length] }));
   const totalLeads = data.reduce((a, b) => a + b.count, 0);
 
   return (
     <div 
       style={{ 
         padding: '24px 28px',
-        background: '#FFFFFF',
-        border: '2.5px solid #000000',
-        borderRadius: 0,
-        boxShadow: '5px 5px 0px #000000',
-        transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+        background: 'var(--bg-secondary)',
+        border: 'var(--border-main)',
+        borderRadius: 'var(--radius-lg)',
+        boxShadow: 'var(--shadow-sm)',
+        transition: 'all 0.2s ease',
       }}
       onMouseEnter={e => {
-        e.currentTarget.style.transform = 'translate(-2px, -2px)';
-        e.currentTarget.style.boxShadow = '7px 7px 0px #000000';
+        e.currentTarget.style.boxShadow = 'var(--shadow-md)';
       }}
       onMouseLeave={e => {
-        e.currentTarget.style.transform = 'translate(0, 0)';
-        e.currentTarget.style.boxShadow = '5px 5px 0px #000000';
+        e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
       }}
     >
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 }}>
         <div>
-          <div style={{ fontSize: 9, fontWeight: 900, color: '#000000', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 4 }}>Demographics</div>
-          <div style={{ fontSize: 18, fontWeight: 900, color: '#000000', fontFamily: "'Space Grotesk', sans-serif", letterSpacing: '-0.01em' }}>Role Distribution</div>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: 4 }}>Demographics</div>
+          <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-main)', fontFamily: "'Inter', sans-serif", letterSpacing: '-0.01em' }}>Role Distribution</div>
         </div>
         <div style={{
           fontSize: 11,
-          color: '#000000',
-          background: '#00CC66',
-          border: '2px solid #000000',
+          color: 'var(--color-accent-mint)',
+          background: 'rgba(5, 150, 105, 0.1)',
+          border: '1px solid rgba(5, 150, 105, 0.2)',
           padding: '4px 10px',
-          borderRadius: 0,
-          fontWeight: 800,
-          boxShadow: '2px 2px 0px #000000'
+          borderRadius: 'var(--radius-md)',
+          fontWeight: 600,
         }}>
           {chartData.length} categories
         </div>
@@ -79,14 +76,14 @@ export default function CategoryChart({ data }: Props) {
                 data={chartData} 
                 cx="50%" 
                 cy="50%" 
-                innerRadius={58} 
-                outerRadius={80} 
+                innerRadius={65} 
+                outerRadius={85} 
                 paddingAngle={4} 
                 dataKey="count" 
                 startAngle={90} 
                 endAngle={-270}
               >
-                {chartData.map((e, i) => <Cell key={i} fill={e.color} stroke="#000000" strokeWidth={2.5} />)}
+                {chartData.map((e, i) => <Cell key={i} fill={e.color} stroke="none" />)}
               </Pie>
               <Tooltip content={<Tip />} />
             </PieChart>
@@ -103,36 +100,35 @@ export default function CategoryChart({ data }: Props) {
             alignItems: 'center', 
             justifyContent: 'center',
           }}>
-            <div style={{ fontSize: 24, fontWeight: 900, color: '#000000', fontFamily: "'Outfit', sans-serif", letterSpacing: '-0.03em', lineHeight: 1 }}>
+            <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-main)', fontFamily: "'Inter', sans-serif", letterSpacing: '-0.02em', lineHeight: 1 }}>
               {totalLeads.toLocaleString()}
             </div>
-            <div style={{ fontSize: 9, color: '#000000', marginTop: 3, letterSpacing: '0.12em', fontWeight: 900 }}>POOL</div>
+            <div style={{ fontSize: 10, color: 'var(--text-dimmed)', marginTop: 4, letterSpacing: '0.05em', fontWeight: 600 }}>POOL</div>
           </div>
         </div>
 
         {/* Legend bars list */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12, minWidth: 220 }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10, minWidth: 220 }}>
           {chartData.map((item, i) => (
             <div key={item.name} style={{
-              background: '#FCFCF9',
-              border: '2px solid #000000',
-              padding: '8px 12px',
-              borderRadius: 0,
-              boxShadow: '2px 2px 0px #000000',
+              background: 'var(--bg-tertiary)',
+              padding: '10px 14px',
+              borderRadius: 'var(--radius-md)',
+              border: 'var(--border-main)',
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6, alignItems: 'center' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ width: 10, height: 10, border: '1.5px solid #000000', background: item.color }} />
-                  <span style={{ fontSize: 12, color: '#000000', fontWeight: 800 }}>{item.name}</span>
+                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: item.color }} />
+                  <span style={{ fontSize: 13, color: 'var(--text-main)', fontWeight: 600 }}>{item.name}</span>
                 </div>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  <span style={{ fontSize: 12, fontWeight: 900, color: '#000000', fontFamily: "'Space Grotesk', sans-serif" }}>{item.count.toLocaleString()}</span>
-                  <span style={{ fontSize: 10, color: '#4A4A4A', minWidth: 32, textAlign: 'right', fontWeight: 800 }}>{item.percentage}%</span>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-main)', fontFamily: "'Inter', sans-serif" }}>{item.count.toLocaleString()}</span>
+                  <span style={{ fontSize: 11, color: 'var(--text-muted)', minWidth: 32, textAlign: 'right', fontWeight: 500 }}>{item.percentage}%</span>
                 </div>
               </div>
 
-              {/* Glowing progress tracks */}
-              <div style={{ height: 6, background: '#FFFFFF', border: '1.5px solid #000000', borderRadius: 0, overflow: 'hidden' }}>
+              {/* Professional progress tracks */}
+              <div style={{ height: 4, background: 'var(--bg-secondary)', borderRadius: 2, overflow: 'hidden' }}>
                 <div style={{ height: '100%', width: `${item.percentage}%`, background: item.color }} />
               </div>
             </div>

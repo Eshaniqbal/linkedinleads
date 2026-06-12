@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# marketing data (keep local only)
+marketing_logs.json
+us_leads.csv

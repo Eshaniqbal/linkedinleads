@@ -12,6 +12,7 @@ import CompanyChart from '@/components/CompanyChart';
 import RegionChart from '@/components/RegionChart';
 import LinkedInPanel from '@/components/LinkedInPanel';
 import LeadsTable from '@/components/LeadsTable';
+import MarketingPanel from '@/components/MarketingPanel';
 import Navbar from '@/components/Navbar';
 import LoadingScreen from '@/components/LoadingScreen';
 
@@ -23,6 +24,18 @@ export default function Home() {
   const [filterAssignee, setFilterAssignee] = useState('all');
   const [filterCategory, setFilterCategory] = useState('all');
   const [filterAction, setFilterAction] = useState('all');
+
+  // Persist active tab state to handle page refreshes
+  useEffect(() => {
+    const savedTab = localStorage.getItem('leadsDashActiveTab');
+    if (savedTab) {
+      setActiveTab(savedTab);
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem('leadsDashActiveTab', activeTab);
+  }, [activeTab]);
 
   useEffect(() => {
     fetch('/api/get-leads')
@@ -109,13 +122,13 @@ export default function Home() {
   return (
     <div style={{ 
       minHeight: '100vh', 
-      background: '#FCFCF9', 
-      fontFamily: "'Plus Jakarta Sans', sans-serif", 
+      background: 'var(--bg-primary)', 
+      fontFamily: "'Inter', sans-serif", 
       position: 'relative',
       paddingBottom: 80 
     }}>
 
-      {/* Glassmorphic Navbar replaced with Stark Neobrutalist Navbar */}
+      {/* Modern Navbar */}
       <Navbar activeTab={activeTab} setActiveTab={setActiveTab} totalLeads={stats.totalLeads} />
 
       <main style={{ 
@@ -126,107 +139,102 @@ export default function Home() {
         zIndex: 1 
       }}>
 
-        {/* Neobrutalist Stark Header Panel */}
+        {/* Professional Header Panel */}
         <div 
           style={{ 
             marginBottom: 32,
-            padding: '24px 32px',
-            background: '#FFFFFF',
-            border: '2.5px solid #000000',
-            borderRadius: 0,
-            boxShadow: '5px 5px 0px #000000',
+            padding: '32px',
+            background: 'var(--bg-secondary)',
+            border: 'var(--border-main)',
+            borderRadius: 'var(--radius-xl)',
+            boxShadow: 'var(--shadow-sm)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             flexWrap: 'wrap',
-            gap: 20,
+            gap: 24,
           }}
         >
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+          <div style={{ flex: 1, minWidth: 300 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
               <div style={{ 
                 width: 8, 
                 height: 8, 
-                borderRadius: 0, 
-                background: '#00CC66',
-                border: '1.5px solid #000000',
-                boxShadow: '1.5px 1.5px 0px #000000',
+                borderRadius: '50%', 
+                background: 'var(--color-accent-mint)',
               }} />
               <span style={{ 
-                fontSize: 10, 
-                fontWeight: 900, 
-                letterSpacing: '0.12em', 
-                color: '#000000', 
+                fontSize: 11, 
+                fontWeight: 600, 
+                letterSpacing: '0.05em', 
+                color: 'var(--text-muted)', 
                 textTransform: 'uppercase' 
               }}>
-                OS MONITOR ACTIVE
+                Lead Monitoring Active
               </span>
             </div>
             
             <h1 style={{
-              fontSize: 32, 
-              fontWeight: 900, 
+              fontSize: 36, 
+              fontWeight: 800, 
               lineHeight: 1.1, 
-              marginBottom: 4,
-              fontFamily: "'Space Grotesk', sans-serif",
-              letterSpacing: '-0.02em',
-              color: '#000000',
+              marginBottom: 8,
+              fontFamily: "'Inter', sans-serif",
+              letterSpacing: '-0.03em',
+              color: 'var(--text-main)',
             }}>
               Prospects Hub
             </h1>
             
-            <p style={{ fontSize: 13, color: '#4A4A4A', fontWeight: 700, marginBottom: 12 }}>
-              Real-time monitoring tool parsing <span style={{ color: '#000000', fontWeight: 900 }}>{stats.totalLeads.toLocaleString()}</span> leads inside <span style={{ color: '#3366FF', fontWeight: 900 }}>{stats.uniqueCompanies.toLocaleString()}</span> target company boards.
+            <p style={{ fontSize: 14, color: 'var(--text-muted)', fontWeight: 500, marginBottom: 20, maxWidth: 600 }}>
+              Real-time monitoring tool parsing <span style={{ color: 'var(--text-main)', fontWeight: 700 }}>{stats.totalLeads.toLocaleString()}</span> leads across <span style={{ color: 'var(--color-accent-blue)', fontWeight: 700 }}>{stats.uniqueCompanies.toLocaleString()}</span> target organizations.
             </p>
 
-            {/* Actioned By Leaders List */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 16 }}>
-              <span style={{ fontSize: 9, fontWeight: 900, color: '#000000', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-                Outreach Operators:
+            {/* Outreach Operators */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-dimmed)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                Operators:
               </span>
               {actionedByStats.length === 0 ? (
-                <span style={{ fontSize: 11, color: '#4A4A4A', fontWeight: 700 }}>No actions logged yet</span>
+                <span style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 500 }}>No actions logged yet</span>
               ) : (
-                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   {actionedByStats.map((user, idx) => {
-                    const colors = ['#3366FF', '#9933FF', '#00CC66', '#FFD200', '#FF3366', '#FF7D00', '#EF4444'];
+                    const colors = ['#2563EB', '#7C3AED', '#059669', '#D97706', '#E11D48', '#EA580C', '#475569'];
                     const color = colors[idx % colors.length];
                     return (
                       <div key={user.name} style={{
                         display: 'flex',
                         alignItems: 'center',
                         gap: 8,
-                        background: '#FFFFFF',
-                        border: '2px solid #000000',
-                        boxShadow: '2px 2px 0px #000000',
-                        padding: '6px 12px',
-                        borderRadius: 0,
+                        background: 'var(--bg-tertiary)',
+                        padding: '4px 12px 4px 6px',
+                        borderRadius: 'var(--radius-md)',
+                        border: 'var(--border-main)',
                       }}>
                         <div style={{
-                          width: 18,
-                          height: 18,
+                          width: 24,
+                          height: 24,
                           background: color,
-                          border: '1.5px solid #000000',
+                          borderRadius: 'var(--radius-sm)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          fontSize: 10,
-                          fontWeight: 900,
+                          fontSize: 11,
+                          fontWeight: 700,
                           color: '#ffffff',
                         }}>
                           {user.name.charAt(0).toUpperCase()}
                         </div>
-                        <span style={{ fontSize: 12, fontWeight: 800, color: '#000000' }}>{user.name}</span>
+                        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-main)' }}>{user.name}</span>
                         <span style={{ 
                           fontSize: 11, 
-                          fontWeight: 900, 
-                          color: '#000000', 
-                          background: '#FCFCF9', 
-                          border: '1.5px solid #000000',
-                          padding: '2px 8px',
-                          borderRadius: 0,
-                          boxShadow: '1px 1px 0px #000000',
-                          fontFamily: "'Space Grotesk', sans-serif" 
+                          fontWeight: 700, 
+                          color: 'var(--text-muted)', 
+                          background: 'var(--bg-secondary)', 
+                          padding: '1px 6px',
+                          borderRadius: 'var(--radius-sm)',
+                          border: 'var(--border-main)',
                         }}>{user.total.toLocaleString()}</span>
                       </div>
                     );
@@ -236,35 +244,33 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Quick Metrics Caps */}
-          <div style={{ display: 'flex', gap: 12 }}>
+          {/* Quick Metrics */}
+          <div style={{ display: 'flex', gap: 16 }}>
             <div style={{
-              padding: '10px 20px',
-              borderRadius: 0,
-              background: '#FFFFFF',
-              border: '2px solid #000000',
-              boxShadow: '3px 3px 0px #000000',
+              padding: '16px 24px',
+              borderRadius: 'var(--radius-lg)',
+              background: 'var(--bg-tertiary)',
+              border: 'var(--border-main)',
               textAlign: 'center',
-              minWidth: 110,
+              minWidth: 140,
             }}>
-              <div style={{ fontSize: 18, fontWeight: 900, color: '#3366FF', fontFamily: "'Space Grotesk', sans-serif" }}>
+              <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--color-accent-blue)', fontFamily: "'Inter', sans-serif", letterSpacing: '-0.02em' }}>
                 {stats.uniqueCompanies.toLocaleString()}
               </div>
-              <div style={{ fontSize: 8, color: '#4A4A4A', letterSpacing: '0.08em', fontWeight: 800, marginTop: 2 }}>COMPANIES</div>
+              <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.05em', fontWeight: 600, marginTop: 4, textTransform: 'uppercase' }}>Companies</div>
             </div>
             <div style={{
-              padding: '10px 20px',
-              borderRadius: 0,
-              background: '#FFFFFF',
-              border: '2px solid #000000',
-              boxShadow: '3px 3px 0px #000000',
+              padding: '16px 24px',
+              borderRadius: 'var(--radius-lg)',
+              background: 'var(--bg-tertiary)',
+              border: 'var(--border-main)',
               textAlign: 'center',
-              minWidth: 110,
+              minWidth: 140,
             }}>
-              <div style={{ fontSize: 18, fontWeight: 900, color: '#00CC66', fontFamily: "'Space Grotesk', sans-serif" }}>
+              <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--color-accent-mint)', fontFamily: "'Inter', sans-serif", letterSpacing: '-0.02em' }}>
                 {stats.actioned.toLocaleString()}
               </div>
-              <div style={{ fontSize: 8, color: '#4A4A4A', letterSpacing: '0.08em', fontWeight: 800, marginTop: 2 }}>ACTIONED</div>
+              <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.05em', fontWeight: 600, marginTop: 4, textTransform: 'uppercase' }}>Actioned</div>
             </div>
           </div>
         </div>
@@ -360,6 +366,11 @@ export default function Home() {
             <AssigneeChart data={assigneeStats} showDetails />
             <CompanyChart data={topCompanies} showAll />
           </div>
+        )}
+
+        {/* ── MARKETING VIEW ── */}
+        {activeTab === 'marketing' && (
+          <MarketingPanel />
         )}
       </main>
     </div>

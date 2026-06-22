@@ -20,7 +20,7 @@ interface Props {
   onUpdateLead: (rowIndex: number, field: 'action' | 'actioned_by' | 'assigned_to', value: string) => Promise<void>;
 }
 
-const ACTION_OPTIONS = ['', 'Select', 'Messaged', 'Connected', 'Replied', 'Meeting Booked', 'Not Interested', 'Follow Up', 'Issue'];
+const ACTION_OPTIONS = ['', 'Select', 'Messaged', 'Connected', 'Replied', 'Meeting Booked', 'Not Interested', 'Follow Up', 'Issue', 'LinkedIn Premium Needed'];
 
 const ACTION_STYLE: Record<string, { bg: string; color: string; border: string; dot: string }> = {
   '': { bg: 'transparent', color: 'var(--text-main)', border: 'var(--border-main)', dot: 'var(--text-dimmed)' },
@@ -32,6 +32,7 @@ const ACTION_STYLE: Record<string, { bg: string; color: string; border: string; 
   'Not Interested': { bg: 'rgba(225, 29, 72, 0.1)', color: 'var(--color-accent-rose)', border: 'rgba(225, 29, 72, 0.2)', dot: 'var(--color-accent-rose)' },
   'Follow Up': { bg: 'rgba(234, 88, 12, 0.1)', color: 'var(--color-accent-orange)', border: 'rgba(234, 88, 12, 0.2)', dot: 'var(--color-accent-orange)' },
   'Issue': { bg: 'rgba(239, 68, 68, 0.1)', color: '#EF4444', border: 'rgba(239, 68, 68, 0.2)', dot: '#EF4444' },
+  'LinkedIn Premium Needed': { bg: 'rgba(107, 114, 128, 0.1)', color: '#6B7280', border: 'rgba(107, 114, 128, 0.2)', dot: '#6B7280' },
 };
 
 type SavingMap = Record<string, 'saving' | 'saved' | 'error'>;

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "intro",
+    "name": "Introduction",
+    "subject": "Quick introduction from [Company Name]",
+    "html": "<p>Hi there,</p><p>My name is <strong>[Your Name]</strong>, and I noticed your company <strong>[Company Name]</strong> is doing some really interesting work in <strong>[Industry]</strong>.</p><p>I'd love to connect and share how we've helped similar companies <em>scale their operations</em> and <u>reduce costs</u>.</p><p>Learn more about us at <a href=\"https://nogap.ai\">https://nogap.ai</a></p><p>Would you be available for a quick 15-minute call this week?</p><p>Best regards,</p><p><strong>[Your Name]</strong><br/>[Your Title]<br/>[Company Name]</p>"
+  },
+  {
+    "id": "nogap-ai-outreach",
+    "name": "NoGap AI - Security Questionnaire Outreach",
+    "subject": "Automate your security questionnaires with AI",
+    "html": "<p>Hi,</p><p>&nbsp;</p><p>Wanted to ask: how are you currently handling <strong>security questionnaires</strong> during late-stage deals?</p><p>We keep seeing the same issue across teams:</p><p>Deals move fast, then suddenly <strong>slow down once the questionnaire hits</strong>.</p><p>&nbsp;</p><p>Not because it's hard—just because:</p><p>&nbsp;</p><ul><li><strong>Answers are scattered across multiple systems</strong></li><li><strong>Security teams get pulled in late</strong></li><li><strong>Everything turns into endless back-and-forth</strong></li></ul><p>&nbsp;</p><p>That delay alone is enough to stall momentum.</p><p>We built <strong>NoGap AI</strong> to remove that completely.</p><p>It uses your existing docs, past responses, and security policies to generate accurate answers instantly, so questionnaires that used to take days get done in hours.</p><p>&nbsp;</p><p>You can instantly share <strong>all your security documents and certifications from one centralized</strong>, secure source of truth.</p><p>&nbsp;</p><p>It also connects directly with your existing tools (<em>Google Drive, Confluence, past questionnaires</em>) and auto-generates accurate responses instantly.</p><p><strong>NoGap AI</strong> also provides a <strong>Framework Posture Dashboard</strong> that maps your controls across frameworks, showing compliance coverage, identifying gaps, and allowing you to reuse evidence across multiple standards instead of answering the same questions repeatedly.</p><p>&nbsp;</p><p>No chasing. No bottlenecks. Just faster deal progression and stronger compliance visibility.</p><p><em>What used to take days → now takes minutes.</em></p><p>Worth a quick 15-minute <strong>walkthrough?</strong></p><p>&nbsp;</p><p>Best,</p><p><strong>NoGap AI</strong></p><p><a href=\"https://nogap.ai\">https://nogap.ai</a></p>"
+  },
+  {
+    "id": "follow-up",
+    "name": "Follow-up",
+    "subject": "Following up on our conversation",
+    "html": "<p>Hi [Name],</p><p>Just wanted to follow up on our conversation about <strong>[Topic]</strong> earlier this week.</p><p>As promised, here's the link to the <a href=\"https://nogap.ai\">resource I mentioned</a>.</p><p>Let me know if you have any questions!</p><p>Thanks,</p><p><strong>[Your Name]</strong></p>"
+  },
+  {
+    "id": "product-update",
+    "name": "Product Update",
+    "subject": "New feature alert: [Feature Name]",
+    "html": "<p>Hi there,</p><p>Exciting news! We just launched <strong>[Feature Name]</strong> — a powerful new way to <em>[what it does]</em>.</p><p>Here's what you get:</p><p><strong>✅ Benefit 1:</strong> [Description]<br/><strong>✅ Benefit 2:</strong> [Description]<br/><strong>✅ Benefit 3:</strong> [Description]</p><p>Check it out and let us know what you think! <a href=\"https://nogap.ai\">https://nogap.ai</a></p><p>Cheers,</p><p>The Team</p>"
+  },
+  {
+    "id": "demo-request",
+    "name": "Demo Request",
+    "subject": "Want to see [Product Name] in action?",
+    "html": "<p>Hi [Name],</p><p>Thanks for your interest in <strong>[Product Name]</strong>!</p><p>We'd love to give you a personalized demo tailored to your company's needs.</p><p>Does <u>Wednesday at 2pm</u> or <u>Thursday at 10am</u> work for you?</p><p>Learn more at <a href=\"https://nogap.ai\">https://nogap.ai</a></p><p>Looking forward to connecting!</p><p>Best,</p><p><strong>[Your Name]</strong></p>"
+  },
+  {
+    "id": "thank-you",
+    "name": "Thank You",
+    "subject": "Thanks for your time!",
+    "html": "<p>Hi [Name],</p><p>Just wanted to say <strong>thank you</strong> for taking the time to speak with me today.</p><p>I really enjoyed hearing about <em>[something from conversation]</em>.</p><p>As promised, here's that <a href=\"https://nogap.ai\">link</a> we discussed.</p><p>I'll follow up early next week with next steps.</p><p>Best regards,</p><p><strong>[Your Name]</strong></p>"
+  },
+  {
+    "id": "welcome",
+    "name": "Welcome Email",
+    "subject": "Welcome to [Company Name]! 🎉",
+    "html": "<p>Hi [Name],</p><p>Welcome to <strong>[Company Name]</strong> — we're thrilled to have you!</p><p>Here are a few things to get you started:</p><p><strong>1.</strong> Check out our <a href=\"https://nogap.ai\">website</a><br/><strong>2.</strong> Join our community <a href=\"https://example.com/slack\">Slack channel</a><br/><strong>3.</strong> Schedule a welcome call <a href=\"https://example.com/call\">here</a></p><p>If you have any questions, just reply to this email — we're here to help!</p><p>Cheers,</p><p>The Team</p>"
+  }
+]

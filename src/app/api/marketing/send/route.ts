@@ -3,28 +3,58 @@ import { SESClient, SendEmailCommand, GetAccountSendingEnabledCommand, GetSendQu
 import fs from 'fs';
 import path from 'path';
 import Papa from 'papaparse';
+import { getAwsCredentials } from '../../aws-credentials/route';
+import crypto from 'crypto';
 
-const sesClient = new SESClient({
-  region: process.env.AWS_REGION || 'us-east-1',
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',
-    sessionToken: process.env.AWS_SESSION_TOKEN || undefined,
-  },
-});
+// Helper function to generate tracked links from email body
+function generateTrackedLinks(body: string, email: string, baseUrl: string): { body: string; trackingId: string } {
+  const trackingId = crypto.randomBytes(16).toString('hex');
+  
+  let modifiedBody = body;
+  
+  // Replace double quotes hrefs
+  modifiedBody = modifiedBody.replace(/<a\s+([^>]*?)href="([^"]+)"([^>]*?)>/gi, (match, before, originalUrl, after) => {
+    const trackedUrl = `${baseUrl}/api/marketing/track?id=${trackingId}&url=${encodeURIComponent(originalUrl)}`;
+    return `<a ${before}href="${trackedUrl}"${after}>`;
+  });
+  
+  // Replace single quotes hrefs
+  modifiedBody = modifiedBody.replace(/<a\s+([^>]*?)href='([^']+)'([^>]*?)>/gi, (match, before, originalUrl, after) => {
+    const trackedUrl = `${baseUrl}/api/marketing/track?id=${trackingId}&url=${encodeURIComponent(originalUrl)}`;
+    return `<a ${before}href='${trackedUrl}'${after}>`;
+  });
+  
+  return { body: modifiedBody, trackingId };
+}
 
 export async function POST(req: Request) {
   try {
     const { emails, subject, body, isSandbox = true, checkOnly = false } = await req.json();
+    
+    // Get base URL for tracking links
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:9090';
 
     if (!checkOnly && (!emails || !Array.isArray(emails) || emails.length === 0)) {
       return NextResponse.json({ error: 'No emails provided' }, { status: 400 });
     }
 
+    // Get credentials from storage or env vars
+    const credentials = getAwsCredentials();
+
+    // Initialize SES client with credentials
+    const sesClient = new SESClient({
+      region: credentials.region,
+      credentials: {
+        accessKeyId: credentials.accessKeyId,
+        secretAccessKey: credentials.secretAccessKey,
+        sessionToken: credentials.sessionToken || undefined,
+      },
+    });
+
     // Check for missing credentials
-    const hasCreds = process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY;
-    const isTempCreds = process.env.AWS_ACCESS_KEY_ID?.startsWith('ASIA');
-    const hasSessionToken = !!process.env.AWS_SESSION_TOKEN;
+    const hasCreds = credentials.accessKeyId && credentials.secretAccessKey;
+    const isTempCreds = credentials.accessKeyId?.startsWith('ASIA');
+    const hasSessionToken = !!credentials.sessionToken;
 
     if (!hasCreds || (isTempCreds && !hasSessionToken)) {
       const errorMsg = `AWS Credentials incomplete. ${isTempCreds && !hasSessionToken ? 'Session token is required for temporary credentials.' : 'Please set AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY.'}`;
@@ -65,7 +95,7 @@ export async function POST(req: Request) {
     }
 
     const results = [];
-    const sender = 'mail@comm.nogap.ai';
+    const sender = 'NoGap AI <mail@comm.nogap.ai>';
     const sentEmails: string[] = [];
 
     // Load existing sent logs to prevent duplicates
@@ -99,6 +129,9 @@ export async function POST(req: Request) {
 
       // Sandbox restriction: send to eshan@nogap.ai
       const recipient = isSandbox ? 'eshan@nogap.ai' : email;
+      
+      // Generate tracked links for this email
+      const { body: trackedBody, trackingId } = generateTrackedLinks(body, email, baseUrl);
 
       const command = new SendEmailCommand({
         Destination: {
@@ -106,8 +139,8 @@ export async function POST(req: Request) {
         },
         Message: {
           Body: {
-            Html: { Data: body },
-            Text: { Data: body.replace(/<[^>]*>?/gm, '') },
+            Html: { Data: trackedBody },
+            Text: { Data: trackedBody.replace(/<[^>]*>?/gm, '') },
           },
           Subject: { Data: subject },
         },
@@ -122,10 +155,11 @@ export async function POST(req: Request) {
           status: 'sent', 
           recipient, 
           timestamp,
-          messageId: response.MessageId 
+          messageId: response.MessageId,
+          trackingId
         });
         sentEmails.push(email);
-        console.log(`[SES] Sent to ${email} (Gap applied)`);
+        console.log(`[SES] Sent to ${email} (Gap applied, tracking ID: ${trackingId})`);
       } catch (err: any) {
         console.error(`Failed to send to ${email}:`, err);
         results.push({ 

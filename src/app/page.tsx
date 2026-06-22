@@ -129,7 +129,24 @@ export default function Home() {
     }}>
 
       {/* Modern Navbar */}
-      <Navbar activeTab={activeTab} setActiveTab={setActiveTab} totalLeads={stats.totalLeads} />
+      <Navbar 
+        activeTab={activeTab} 
+        setActiveTab={setActiveTab} 
+        totalLeads={stats.totalLeads}
+        onCredentialsSaved={async () => {
+          // Refresh system status after saving credentials
+          try {
+            const res = await fetch('/api/marketing/send', { 
+              method: 'POST', 
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ checkOnly: true }) 
+            });
+            await res.json();
+          } catch (e) {
+            console.error(e);
+          }
+        }}
+      />
 
       <main style={{ 
         maxWidth: 1536, 
@@ -146,8 +163,8 @@ export default function Home() {
             padding: '32px',
             background: 'var(--bg-secondary)',
             border: 'var(--border-main)',
-            borderRadius: 'var(--radius-xl)',
-            boxShadow: 'var(--shadow-sm)',
+            borderRadius: 'var(--radius-2xl)',
+            boxShadow: 'var(--shadow-md)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -161,7 +178,8 @@ export default function Home() {
                 width: 8, 
                 height: 8, 
                 borderRadius: '50%', 
-                background: 'var(--color-accent-mint)',
+                background: '#ffffff',
+                boxShadow: '0 0 10px #ffffff',
               }} />
               <span style={{ 
                 fontSize: 11, 
@@ -181,13 +199,13 @@ export default function Home() {
               marginBottom: 8,
               fontFamily: "'Inter', sans-serif",
               letterSpacing: '-0.03em',
-              color: 'var(--text-main)',
+              color: '#ffffff',
             }}>
               Prospects Hub
             </h1>
             
             <p style={{ fontSize: 14, color: 'var(--text-muted)', fontWeight: 500, marginBottom: 20, maxWidth: 600 }}>
-              Real-time monitoring tool parsing <span style={{ color: 'var(--text-main)', fontWeight: 700 }}>{stats.totalLeads.toLocaleString()}</span> leads across <span style={{ color: 'var(--color-accent-blue)', fontWeight: 700 }}>{stats.uniqueCompanies.toLocaleString()}</span> target organizations.
+              Real-time monitoring tool parsing <span style={{ color: '#ffffff', fontWeight: 700 }}>{stats.totalLeads.toLocaleString()}</span> leads across <span style={{ color: '#ffffff', fontWeight: 700 }}>{stats.uniqueCompanies.toLocaleString()}</span> target organizations.
             </p>
 
             {/* Outreach Operators */}
@@ -200,8 +218,6 @@ export default function Home() {
               ) : (
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   {actionedByStats.map((user, idx) => {
-                    const colors = ['#2563EB', '#7C3AED', '#059669', '#D97706', '#E11D48', '#EA580C', '#475569'];
-                    const color = colors[idx % colors.length];
                     return (
                       <div key={user.name} style={{
                         display: 'flex',
@@ -215,18 +231,18 @@ export default function Home() {
                         <div style={{
                           width: 24,
                           height: 24,
-                          background: color,
+                          background: '#ffffff',
                           borderRadius: 'var(--radius-sm)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                           fontSize: 11,
                           fontWeight: 700,
-                          color: '#ffffff',
+                          color: '#000000',
                         }}>
                           {user.name.charAt(0).toUpperCase()}
                         </div>
-                        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-main)' }}>{user.name}</span>
+                        <span style={{ fontSize: 13, fontWeight: 600, color: '#ffffff' }}>{user.name}</span>
                         <span style={{ 
                           fontSize: 11, 
                           fontWeight: 700, 
@@ -248,26 +264,28 @@ export default function Home() {
           <div style={{ display: 'flex', gap: 16 }}>
             <div style={{
               padding: '16px 24px',
-              borderRadius: 'var(--radius-lg)',
+              borderRadius: 'var(--radius-xl)',
               background: 'var(--bg-tertiary)',
               border: 'var(--border-main)',
               textAlign: 'center',
               minWidth: 140,
+              boxShadow: 'var(--shadow-sm)',
             }}>
-              <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--color-accent-blue)', fontFamily: "'Inter', sans-serif", letterSpacing: '-0.02em' }}>
+              <div style={{ fontSize: 24, fontWeight: 800, color: '#ffffff', fontFamily: "'Inter', sans-serif", letterSpacing: '-0.02em' }}>
                 {stats.uniqueCompanies.toLocaleString()}
               </div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.05em', fontWeight: 600, marginTop: 4, textTransform: 'uppercase' }}>Companies</div>
             </div>
             <div style={{
               padding: '16px 24px',
-              borderRadius: 'var(--radius-lg)',
+              borderRadius: 'var(--radius-xl)',
               background: 'var(--bg-tertiary)',
               border: 'var(--border-main)',
               textAlign: 'center',
               minWidth: 140,
+              boxShadow: 'var(--shadow-sm)',
             }}>
-              <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--color-accent-mint)', fontFamily: "'Inter', sans-serif", letterSpacing: '-0.02em' }}>
+              <div style={{ fontSize: 24, fontWeight: 800, color: '#ffffff', fontFamily: "'Inter', sans-serif", letterSpacing: '-0.02em' }}>
                 {stats.actioned.toLocaleString()}
               </div>
               <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.05em', fontWeight: 600, marginTop: 4, textTransform: 'uppercase' }}>Actioned</div>
@@ -281,12 +299,12 @@ export default function Home() {
 
             {/* Stat Row */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 20 }}>
-              <StatCard title="Total Leads" value={stats.totalLeads.toLocaleString()} icon="👥" subtitle="Target database contacts" index={0} accent="#3366FF" />
-              <StatCard title="Unique Companies" value={stats.uniqueCompanies.toLocaleString()} icon="🏢" subtitle="Target organization accounts" index={1} accent="#9933FF" />
-              <StatCard title="Validated URLs" value={stats.validProfiles.toLocaleString()} icon="🔗" subtitle="Active LinkedIn links mapped" index={2} accent="#00CC66" />
-              <StatCard title="Total Actioned" value={stats.actioned.toLocaleString()} icon="✅" subtitle="Prospects assigned an action" index={3} accent="#FFD200" />
-              <StatCard title="Connect Signals" value={stats.connectCTA.toLocaleString()} icon="🤝" subtitle="Direct outreach potential" index={4} accent="#FF3366" />
-              <StatCard title="Follow Signals" value={stats.followCTA.toLocaleString()} icon="★" subtitle="Followers engagement potential" index={5} accent="#FF7D00" />
+              <StatCard title="Total Leads" value={stats.totalLeads.toLocaleString()} icon="👥" subtitle="Target database contacts" index={0} accent="#ffffff" />
+              <StatCard title="Unique Companies" value={stats.uniqueCompanies.toLocaleString()} icon="🏢" subtitle="Target organization accounts" index={1} accent="#ffffff" />
+              <StatCard title="Validated URLs" value={stats.validProfiles.toLocaleString()} icon="🔗" subtitle="Active LinkedIn links mapped" index={2} accent="#ffffff" />
+              <StatCard title="Total Actioned" value={stats.actioned.toLocaleString()} icon="✅" subtitle="Prospects assigned an action" index={3} accent="#ffffff" />
+              <StatCard title="Connect Signals" value={stats.connectCTA.toLocaleString()} icon="🤝" subtitle="Direct outreach potential" index={4} accent="#ffffff" />
+              <StatCard title="Follow Signals" value={stats.followCTA.toLocaleString()} icon="★" subtitle="Followers engagement potential" index={5} accent="#ffffff" />
             </div>
 
             {/* Charts Row 1: Demographics & Ownership */}

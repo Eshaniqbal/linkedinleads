@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import Papa from 'papaparse';
 
 import StatCard from './StatCard';
+import emailTemplates from '../../email-templates.json';
 
 interface USLead {
   name: string;
@@ -19,9 +20,17 @@ export default function MarketingPanel() {
   const [leads, setLeads] = useState<USLead[]>([]);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
-  const [subject, setSubject] = useState('Exclusive Opportunity for Your Company');
-  const [body, setBody] = useState('<p>Hi there,</p><p>I noticed your company is doing great things. We have a solution that could help you scale even faster.</p><p>Best regards,</p><p>The Team</p>');
-  const [logs, setLogs] = useState<{ email: string; status: string; timestamp: string; error?: string }[]>([]);
+  const [subject, setSubject] = useState(() => {
+    const saved = localStorage.getItem('marketing_subject');
+    return saved || 'Exclusive Opportunity for Your Company';
+  });
+  const [body, setBody] = useState(() => {
+    const saved = localStorage.getItem('marketing_body');
+    return saved || '<p>Hi there,</p><p>I noticed your company is doing great things. We have a solution that could help you scale even faster.</p><p>Best regards,</p><p>The Team</p>';
+  });
+  const editorRef = useRef<HTMLDivElement>(null);
+  const [logs, setLogs] = useState<{ email: string; status: string; timestamp: string; error?: string; trackingId?: string }[]>([]);
+  const [clicks, setClicks] = useState<any[]>([]);
   const [isSandbox, setIsSandbox] = useState(true);
   const [systemStatus, setSystemStatus] = useState<{ ok: boolean; message: string; isProduction?: boolean; quota?: any } | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -29,7 +38,35 @@ export default function MarketingPanel() {
   const [filterVerified, setFilterVerified] = useState('all');
   const [page, setPage] = useState(1);
   const [progress, setProgress] = useState<{ current: number; total: number } | null>(null);
-  const pageSize = 15;
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [activeTab, setActiveTab] = useState<'campaign' | 'leads' | 'logs' | 'clicks'>('campaign');
+
+  useEffect(() => {
+    localStorage.setItem('marketing_subject', subject);
+  }, [subject]);
+
+  useEffect(() => {
+    localStorage.setItem('marketing_body', body);
+  }, [body]);
+
+  useEffect(() => {
+    if (editorRef.current && isInitialLoad) {
+      editorRef.current.innerHTML = body;
+      setIsInitialLoad(false);
+    }
+  }, [isInitialLoad, body]);
+
+  async function fetchClicks() {
+    try {
+      const res = await fetch('/api/marketing/clicks');
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        setClicks(data);
+      }
+    } catch (err) {
+      console.error('Failed to fetch click logs:', err);
+    }
+  }
 
   useEffect(() => {
     async function checkStatus() {
@@ -47,8 +84,6 @@ export default function MarketingPanel() {
             isProduction: data.isProduction,
             quota: data.quota
           });
-          // If we detect production, we might want to default sandbox to false, 
-          // but for safety let's keep it true and let user toggle.
         } else {
           setSystemStatus({ ok: false, message: data.error || 'AWS SES Configuration Error' });
         }
@@ -60,6 +95,15 @@ export default function MarketingPanel() {
     checkStatus();
     fetchLeads();
     fetchLogs();
+    fetchClicks();
+    
+    // Auto-refresh logs and clicks every 3 seconds
+    const logInterval = setInterval(() => {
+      fetchLogs();
+      fetchClicks();
+    }, 3000);
+    
+    return () => clearInterval(logInterval);
   }, []);
 
   async function fetchLeads() {
@@ -105,10 +149,11 @@ export default function MarketingPanel() {
   }, [leads, searchQuery, filterStatus, filterVerified]);
 
   const pagedLeads = useMemo(() => {
+    const pageSize = 15;
     return filteredLeads.slice((page - 1) * pageSize, page * pageSize);
   }, [filteredLeads, page]);
 
-  const totalPages = Math.ceil(filteredLeads.length / pageSize);
+  const totalPages = Math.ceil(filteredLeads.length / 15);
 
   const handleSendBatch = async () => {
     if (validLeads.length === 0) return;
@@ -130,7 +175,6 @@ export default function MarketingPanel() {
       
       const data = await res.json();
       if (data.results) {
-        // Fetch fresh logs and leads from the server after sending
         await fetchLogs();
         await fetchLeads();
       }
@@ -142,93 +186,777 @@ export default function MarketingPanel() {
     }
   };
 
-  if (loading) return <div>Loading marketing leads...</div>;
+  if (loading) return (
+    <div style={{ 
+      display: 'flex', 
+      flexDirection: 'column', 
+      alignItems: 'center', 
+      justifyContent: 'center', 
+      padding: '80px 20px',
+      gap: '24px'
+    }}>
+      <div style={{ 
+        width: '48px', 
+        height: '48px', 
+        borderRadius: '16px', 
+        background: '#ffffff',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        animation: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite'
+      }}>
+        <span style={{ fontSize: '24px' }}></span>
+      </div>
+      <p style={{ fontSize: '16px', color: 'var(--text-muted)', fontWeight: 600 }}>
+        Loading your marketing suite...
+      </p>
+    </div>
+  );
+
+  // Calculate click stats
+  const uniqueTrackingIdsFromClicks = new Set(clicks.map(c => c.id));
+  const totalSent = logs.filter(l => l.status === 'sent').length;
+  const uniqueClicked = uniqueTrackingIdsFromClicks.size;
+  const clickRate = totalSent > 0 ? Math.round((uniqueClicked / totalSent) * 100) : 0;
+  
+  const tabs = [
+    { id: 'campaign', label: 'Campaign', icon: '' },
+    { id: 'leads', label: 'Leads', icon: '' },
+    { id: 'logs', label: 'Logs', icon: '' },
+    { id: 'clicks', label: 'Clicks', icon: '' },
+  ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      {/* Marketing Dashboard Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 20 }}>
-        <StatCard title="Marketing Leads" value={leads.length.toLocaleString()} icon="📊" subtitle="Total in US database" index={0} accent="var(--color-accent-blue)" />
-        <StatCard title="Reachable via Email" value={validLeads.length.toLocaleString()} icon="✉️" subtitle="Valid email addresses" index={1} accent="var(--color-accent-mint)" />
-        <StatCard title="Campaign Sent" value={logs.filter(l => l.status === 'sent').length.toLocaleString()} icon="🚀" subtitle="All-time successfully delivered" index={2} accent="var(--color-accent-purple)" />
-        <StatCard title="Previously Contacted" value={logs.filter(l => l.status === 'skipped').length.toLocaleString()} icon="🛡️" subtitle="Avoided duplicate outreach" index={3} accent="var(--color-accent-amber)" />
-        <StatCard title="Delivery Failures" value={logs.filter(l => l.status === 'failed').length.toLocaleString()} icon="⚠️" subtitle="All-time encountered issues" index={4} accent="var(--color-accent-rose)" />
+    <div style={{ 
+      display: 'flex', 
+      flexDirection: 'column', 
+      gap: '28px', 
+      padding: '32px 0' 
+    }}>
+      {/* Header Section */}
+      <div style={{ 
+        background: 'var(--bg-secondary)',
+        borderRadius: '24px',
+        padding: '32px',
+        boxShadow: 'var(--shadow-lg)',
+        position: 'relative',
+        overflow: 'hidden',
+        border: 'var(--border-main)'
+      }}>
+        {/* Decorative elements */}
+        <div style={{
+          position: 'absolute',
+          top: '-50%',
+          right: '-20%',
+          width: '400px',
+          height: '400px',
+          background: 'radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%)',
+          borderRadius: '50%',
+        }} />
+        <div style={{
+          position: 'absolute',
+          bottom: '-30%',
+          left: '-10%',
+          width: '300px',
+          height: '300px',
+          background: 'radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, transparent 70%)',
+          borderRadius: '50%',
+        }} />
+
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'space-between', 
+            alignItems: 'flex-start', 
+            flexWrap: 'wrap', 
+            gap: '24px' 
+          }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <h1 style={{ 
+                fontSize: '36px', 
+                fontWeight: 800, 
+                color: '#ffffff', 
+                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                letterSpacing: '-0.02em'
+              }}>
+                Marketing Suite
+              </h1>
+              <p style={{ 
+                fontSize: '16px', 
+                color: 'var(--text-muted)', 
+                fontFamily: "'Inter', sans-serif",
+                maxWidth: '500px',
+                lineHeight: '1.6'
+              }}>
+                Send personalized campaigns, track opens, clicks, and grow your business with data-driven insights.
+              </p>
+            </div>
+            
+            {systemStatus && (
+              <div style={{ 
+                display: 'flex', 
+                flexDirection: 'column',
+                gap: '12px',
+                background: 'var(--bg-tertiary)',
+                padding: '20px 24px',
+                borderRadius: '16px',
+                border: 'var(--border-main)'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div style={{ 
+                    width: '12px', 
+                    height: '12px', 
+                    borderRadius: '50%', 
+                    background: systemStatus.ok ? '#ffffff' : '#666666',
+                    boxShadow: systemStatus.ok ? '0 0 8px #ffffff' : 'none',
+                  }} />
+                  <span style={{ 
+                    fontSize: '14px', 
+                    fontWeight: 700, 
+                    color: '#ffffff',
+                    fontFamily: "'Inter', sans-serif"
+                  }}>
+                    {systemStatus.ok ? 'System Operational' : 'System Error'}
+                  </span>
+                </div>
+                <p style={{ 
+                  fontSize: '13px', 
+                  color: 'var(--text-muted)', 
+                  margin: 0, 
+                  lineHeight: '1.5',
+                  fontFamily: "'Inter', sans-serif"
+                }}>
+                  {systemStatus.message}
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 350px', gap: 24, alignItems: 'start' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-          {/* Main Leads Table */}
-          <div className="glass-panel" style={{ padding: 24 }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 20 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h2 style={{ fontSize: 18, fontWeight: 700 }}>Marketing Leads Database</h2>
-                <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>
-                  Matches: <span style={{ color: 'var(--color-accent-blue)' }}>{filteredLeads.length.toLocaleString()}</span>
-                </div>
-              </div>
-              
-              <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-                {/* Search */}
-                <div style={{ position: 'relative', flex: '1 1 200px' }}>
-                  <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 13, opacity: 0.6 }}>🔍</span>
-                  <input
-                    type="text" 
-                    placeholder="Search leads..."
-                    value={searchQuery} 
-                    onChange={e => { setSearchQuery(e.target.value); setPage(1); }}
+      {/* Stats Grid */}
+      <div style={{ 
+        display: 'grid', 
+        gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', 
+        gap: '20px' 
+      }}>
+        <StatCard title="Marketing Leads" value={leads.length.toLocaleString()} icon="📊" subtitle="Total in US database" index={0} accent="#ffffff" />
+        <StatCard title="Reachable via Email" value={validLeads.length.toLocaleString()} icon="✉️" subtitle="Valid email addresses" index={1} accent="#ffffff" />
+        <StatCard title="Campaign Sent" value={totalSent.toLocaleString()} icon="🚀" subtitle="All-time successfully delivered" index={2} accent="#ffffff" />
+        <StatCard title="Link Clicks" value={clicks.length.toLocaleString()} icon="🔗" subtitle="Total links clicked" index={5} accent="#ffffff" />
+        <StatCard title="Unique Recipients Clicked" value={uniqueClicked.toLocaleString()} icon="👤" subtitle={`${clickRate}% click rate`} index={6} accent="#ffffff" />
+        <StatCard title="Previously Contacted" value={logs.filter(l => l.status === 'skipped').length.toLocaleString()} icon="🛡️" subtitle="Avoided duplicate outreach" index={3} accent="#ffffff" />
+      </div>
+
+      {/* Main Content with Tabs */}
+      <div style={{ 
+        background: 'var(--bg-secondary)',
+        border: 'var(--border-main)',
+        borderRadius: '24px',
+        boxShadow: 'var(--shadow-md)',
+        overflow: 'hidden'
+      }}>
+        {/* Tab Navigation */}
+        <div style={{ 
+          padding: '16px 20px',
+          borderBottom: 'var(--border-main)',
+          background: 'var(--bg-tertiary)',
+          display: 'flex',
+          gap: '8px'
+        }}>
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id as any)}
+              style={{
+                padding: '10px 20px',
+                borderRadius: '12px',
+                border: 'none',
+                background: activeTab === tab.id 
+                  ? '#ffffff' 
+                  : 'transparent',
+                color: activeTab === tab.id ? '#000000' : 'var(--text-muted)',
+                fontWeight: 700,
+                fontSize: '14px',
+                cursor: 'pointer',
+                transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                fontFamily: "'Inter', sans-serif",
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                boxShadow: activeTab === tab.id ? '0 4px 12px rgba(255, 255, 255, 0.2)' : 'none'
+              }}
+              onMouseEnter={(e) => {
+                if (activeTab !== tab.id) {
+                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+                  e.currentTarget.style.color = '#ffffff';
+                  e.currentTarget.style.transform = 'translateY(-1px)';
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (activeTab !== tab.id) {
+                  e.currentTarget.style.background = 'transparent';
+                  e.currentTarget.style.color = 'var(--text-muted)';
+                  e.currentTarget.style.transform = 'translateY(0)';
+                }
+              }}
+            >
+              <span>{tab.icon}</span>
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Tab Content */}
+        <div style={{ padding: '32px' }}>
+          {activeTab === 'campaign' && (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '32px' }}>
+              {/* Left: Campaign Editor */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                <div>
+                  <label style={{ 
+                    fontSize: '13px', 
+                    fontWeight: 700, 
+                    color: 'var(--text-muted)', 
+                    display: 'block', 
+                    marginBottom: '10px', 
+                    fontFamily: "'Inter', sans-serif" 
+                  }}>
+                    Email Template
+                  </label>
+                  <select
+                    value=""
+                    onChange={(e) => {
+                      const template = emailTemplates.find(t => t.id === e.target.value);
+                      if (template) {
+                        setSubject(template.subject);
+                        setBody(template.html);
+                        if (editorRef.current) {
+                          editorRef.current.innerHTML = template.html;
+                        }
+                      }
+                    }}
                     style={{
                       width: '100%',
-                      padding: '8px 12px 8px 34px',
-                      borderRadius: 'var(--radius-md)',
+                      padding: '14px 18px',
+                      borderRadius: '14px',
                       border: 'var(--border-main)',
                       background: 'var(--bg-primary)',
-                      fontSize: 13,
+                      fontSize: '15px',
                       outline: 'none',
+                      cursor: 'pointer',
+                      color: '#ffffff',
+                      transition: 'all 0.2s ease',
+                      fontWeight: 500
+                    }}
+                  >
+                    <option value="">— Select a template —</option>
+                    {emailTemplates.map(template => (
+                      <option key={template.id} value={template.id} style={{ background: '#0f0f0f', color: '#fff' }}>{template.name}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ 
+                    fontSize: '13px', 
+                    fontWeight: 700, 
+                    color: 'var(--text-muted)', 
+                    display: 'block', 
+                    marginBottom: '10px', 
+                    fontFamily: "'Inter', sans-serif" 
+                  }}>
+                    Subject Line
+                  </label>
+                  <input 
+                    type="text" 
+                    value={subject}
+                    onChange={e => setSubject(e.target.value)}
+                    style={{
+                      width: '100%',
+                      padding: '16px 18px',
+                      borderRadius: '14px',
+                      border: 'var(--border-main)',
+                      background: 'var(--bg-primary)',
+                      fontSize: '16px',
+                      outline: 'none',
+                      fontWeight: 600,
+                      color: '#ffffff',
+                      transition: 'all 0.2s ease',
+                    }}
+                    placeholder="Enter a compelling subject line"
+                  />
+                </div>
+
+                <div>
+                  <div style={{ 
+                    display: 'flex', 
+                    justifyContent: 'space-between', 
+                    alignItems: 'center', 
+                    marginBottom: '12px' 
+                  }}>
+                    <label style={{ 
+                      fontSize: '13px', 
+                      fontWeight: 700, 
+                      color: 'var(--text-muted)', 
+                      fontFamily: "'Inter', sans-serif" 
+                    }}>
+                      Email Body
+                    </label>
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                      <button
+                        onClick={() => {
+                          document.execCommand('bold', false);
+                          if (editorRef.current) {
+                            setBody(editorRef.current.innerHTML);
+                          }
+                        }}
+                        title="Bold"
+                        style={{
+                          padding: '8px 12px',
+                          borderRadius: '10px',
+                          border: 'var(--border-main)',
+                          background: 'var(--bg-tertiary)',
+                          cursor: 'pointer',
+                          fontWeight: 800,
+                          fontSize: '13px',
+                          color: '#ffffff',
+                          transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
+                          e.currentTarget.style.transform = 'translateY(-1px)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = 'var(--bg-tertiary)';
+                          e.currentTarget.style.transform = 'translateY(0)';
+                        }}
+                      >
+                        B
+                      </button>
+                      <button
+                        onClick={() => {
+                          document.execCommand('italic', false);
+                          if (editorRef.current) {
+                            setBody(editorRef.current.innerHTML);
+                          }
+                        }}
+                        title="Italic"
+                        style={{
+                          padding: '8px 12px',
+                          borderRadius: '10px',
+                          border: 'var(--border-main)',
+                          background: 'var(--bg-tertiary)',
+                          cursor: 'pointer',
+                          fontStyle: 'italic',
+                          fontSize: '13px',
+                          color: '#ffffff',
+                          transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
+                          e.currentTarget.style.transform = 'translateY(-1px)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = 'var(--bg-tertiary)';
+                          e.currentTarget.style.transform = 'translateY(0)';
+                        }}
+                      >
+                        I
+                      </button>
+                      <button
+                        onClick={() => {
+                          document.execCommand('underline', false);
+                          if (editorRef.current) {
+                            setBody(editorRef.current.innerHTML);
+                          }
+                        }}
+                        title="Underline"
+                        style={{
+                          padding: '8px 12px',
+                          borderRadius: '10px',
+                          border: 'var(--border-main)',
+                          background: 'var(--bg-tertiary)',
+                          cursor: 'pointer',
+                          textDecoration: 'underline',
+                          fontSize: '13px',
+                          color: '#ffffff',
+                          transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
+                          e.currentTarget.style.transform = 'translateY(-1px)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = 'var(--bg-tertiary)';
+                          e.currentTarget.style.transform = 'translateY(0)';
+                        }}
+                      >
+                        U
+                      </button>
+                      <button
+                        onClick={() => {
+                          document.execCommand('insertUnorderedList', false);
+                          if (editorRef.current) {
+                            setBody(editorRef.current.innerHTML);
+                          }
+                        }}
+                        title="Bullet List"
+                        style={{
+                          padding: '8px 12px',
+                          borderRadius: '10px',
+                          border: 'var(--border-main)',
+                          background: 'var(--bg-tertiary)',
+                          cursor: 'pointer',
+                          fontSize: '13px',
+                          color: '#ffffff',
+                          transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
+                          e.currentTarget.style.transform = 'translateY(-1px)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = 'var(--bg-tertiary)';
+                          e.currentTarget.style.transform = 'translateY(0)';
+                        }}
+                      >
+                        •
+                      </button>
+                      <button
+                        onClick={() => {
+                          const url = prompt('Enter URL:');
+                          if (url) {
+                            document.execCommand('createLink', false, url);
+                          }
+                          if (editorRef.current) {
+                            setBody(editorRef.current.innerHTML);
+                          }
+                        }}
+                        title="Link"
+                        style={{
+                          padding: '8px 12px',
+                          borderRadius: '10px',
+                          border: 'var(--border-main)',
+                          background: 'var(--bg-tertiary)',
+                          cursor: 'pointer',
+                          fontSize: '13px',
+                          color: '#ffffff',
+                          transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
+                          e.currentTarget.style.transform = 'translateY(-1px)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = 'var(--bg-tertiary)';
+                          e.currentTarget.style.transform = 'translateY(0)';
+                        }}
+                      >
+                        🔗
+                      </button>
+                    </div>
+                  </div>
+                  <div
+                    ref={editorRef}
+                    id="email-body"
+                    contentEditable
+                    onInput={(e) => {
+                      setBody(e.currentTarget.innerHTML);
+                    }}
+                    style={{
+                      width: '100%',
+                      minHeight: '320px',
+                      padding: '20px',
+                      borderRadius: '16px',
+                      border: 'var(--border-main)',
+                      background: 'var(--bg-primary)',
+                      fontSize: '15px',
+                      outline: 'none',
+                      lineHeight: '1.7',
+                      color: '#ffffff',
+                      transition: 'all 0.2s ease',
                     }}
                   />
                 </div>
 
-                {/* Status Filter */}
+                <div style={{ 
+                  padding: '24px', 
+                  background: 'var(--bg-tertiary)',
+                  borderRadius: '18px', 
+                  border: 'var(--border-main)'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
+                    <input 
+                      type="checkbox" 
+                      checked={isSandbox} 
+                      onChange={e => setIsSandbox(e.target.checked)} 
+                      id="sandbox-toggle" 
+                      style={{ 
+                        width: '20px', 
+                        height: '20px', 
+                        cursor: 'pointer', 
+                        accentColor: '#ffffff' 
+                      }}
+                    />
+                    <label htmlFor="sandbox-toggle" style={{ 
+                      fontSize: '15px', 
+                      fontWeight: 800, 
+                      color: '#ffffff', 
+                      cursor: 'pointer', 
+                      fontFamily: "'Inter', sans-serif" 
+                    }}>
+                      {isSandbox ? '✅ Safety Sandbox Enabled' : '⚠️ DANGER: Production Mode'}
+                    </label>
+                  </div>
+                  <p style={{ 
+                    fontSize: '14px', 
+                    color: 'var(--text-muted)', 
+                    margin: 0, 
+                    lineHeight: '1.6', 
+                    fontWeight: 500, 
+                    fontFamily: "'Inter', sans-serif" 
+                  }}>
+                    {isSandbox 
+                      ? 'All emails are currently redirected to eshan@nogap.ai. No real leads will be contacted.' 
+                      : 'Emails will be sent to the real lead addresses. Use with extreme caution.'}
+                  </p>
+                </div>
+
+                {progress && (
+                  <div style={{ padding: '20px', background: 'var(--bg-tertiary)', borderRadius: '16px', border: 'var(--border-main)' }}>
+                    <div style={{ 
+                      display: 'flex', 
+                      justifyContent: 'space-between', 
+                      fontSize: '14px', 
+                      fontWeight: 800, 
+                      marginBottom: '12px', 
+                      color: '#ffffff', 
+                      fontFamily: "'Inter', sans-serif" 
+                    }}>
+                      <span>Processing Campaign...</span>
+                      <span>{Math.round((progress.current / progress.total) * 100)}%</span>
+                    </div>
+                    <div style={{ 
+                      height: '10px', 
+                      background: 'var(--bg-primary)', 
+                      borderRadius: '12px', 
+                      overflow: 'hidden', 
+                      border: 'var(--border-main)' 
+                    }}>
+                      <div style={{ 
+                        height: '100%', 
+                        width: `${(progress.current / progress.total) * 100}%`, 
+                        background: '#ffffff',
+                        transition: 'width 0.4s cubic-bezier(0.4, 0, 0.3, 1)',
+                      }} />
+                    </div>
+                    <p style={{ 
+                      fontSize: '13px', 
+                      color: 'var(--text-muted)', 
+                      marginTop: '12px', 
+                      textAlign: 'center', 
+                      fontWeight: 500, 
+                      fontFamily: "'Inter', sans-serif" 
+                    }}>
+                      Applying 600ms gap between sends to respect rate limits
+                    </p>
+                  </div>
+                )}
+
+                <button 
+                  onClick={handleSendBatch}
+                  disabled={sending || validLeads.length === 0}
+                  style={{
+                    width: '100%',
+                    padding: '18px 28px',
+                    borderRadius: '16px',
+                    background: sending || validLeads.length === 0 
+                      ? 'var(--bg-tertiary)' 
+                      : '#ffffff',
+                    color: sending || validLeads.length === 0 
+                      ? 'var(--text-dimmed)' 
+                      : '#000000',
+                    fontWeight: 800,
+                    fontSize: '16px',
+                    border: 'none',
+                    cursor: sending || validLeads.length === 0 
+                      ? 'not-allowed' 
+                      : 'pointer',
+                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                    fontFamily: "'Inter', sans-serif",
+                    boxShadow: sending || validLeads.length === 0 
+                      ? 'none' 
+                      : '0 20px 40px -15px rgba(255, 255, 255, 0.4)',
+                    letterSpacing: '-0.01em'
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!sending && validLeads.length > 0) {
+                      e.currentTarget.style.transform = 'translateY(-2px)';
+                      e.currentTarget.style.boxShadow = '0 24px 48px -15px rgba(255, 255, 255, 0.5)';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!sending && validLeads.length > 0) {
+                      e.currentTarget.style.transform = 'translateY(0)';
+                      e.currentTarget.style.boxShadow = '0 20px 40px -15px rgba(255, 255, 255, 0.4)';
+                    }
+                  }}
+                >
+                  {sending ? '⏳ Sending Campaign...' : `🚀 Send to ${validLeads.length} Leads`}
+                </button>
+              </div>
+
+              {/* Right: Campaign Preview & Stats */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                <div style={{ 
+                  background: 'var(--bg-primary)',
+                  border: 'var(--border-main)',
+                  borderRadius: '20px',
+                  padding: '28px',
+                  boxShadow: 'var(--shadow-sm)'
+                }}>
+                  <h3 style={{ 
+                    fontSize: '16px', 
+                    fontWeight: 800, 
+                    color: '#ffffff', 
+                    marginBottom: '16px',
+                    fontFamily: "'Inter', sans-serif"
+                  }}>
+                    Recipient Preview
+                  </h3>
+                  <div style={{ 
+                    background: 'var(--bg-tertiary)', 
+                    borderRadius: '14px', 
+                    padding: '16px', 
+                    border: 'var(--border-main)'
+                  }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span style={{ fontSize: '13px', color: 'var(--text-muted)', fontWeight: 600 }}>From:</span>
+                        <span style={{ fontSize: '13px', color: '#ffffff', fontWeight: 600 }}>Your Team</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span style={{ fontSize: '13px', color: 'var(--text-muted)', fontWeight: 600 }}>Subject:</span>
+                        <span style={{ fontSize: '13px', color: '#ffffff', fontWeight: 700 }}>{subject || 'No subject'}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ 
+                  background: '#ffffff',
+                  borderRadius: '20px',
+                  padding: '28px',
+                  color: '#000000',
+                  boxShadow: 'var(--shadow-xl)'
+                }}>
+                  <h3 style={{ 
+                    fontSize: '16px', 
+                    fontWeight: 800, 
+                    marginBottom: '16px',
+                    fontFamily: "'Inter', sans-serif"
+                  }}>
+                    Campaign Metrics
+                  </h3>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                    <div style={{ 
+                      background: 'rgba(0, 0, 0, 0.05)', 
+                      padding: '16px', 
+                      borderRadius: '14px', 
+                      border: '1px solid rgba(0, 0, 0, 0.1)'
+                    }}>
+                      <div style={{ fontSize: '28px', fontWeight: 800, marginBottom: '4px' }}>{validLeads.length}</div>
+                      <div style={{ fontSize: '13px', opacity: 0.8 }}>Total Recipients</div>
+                    </div>
+                    <div style={{ 
+                      background: 'rgba(0, 0, 0, 0.05)', 
+                      padding: '16px', 
+                      borderRadius: '14px', 
+                      border: '1px solid rgba(0, 0, 0, 0.1)'
+                    }}>
+                      <div style={{ fontSize: '28px', fontWeight: 800, marginBottom: '4px' }}>{logs.length}</div>
+                      <div style={{ fontSize: '13px', opacity: 0.8 }}>Previous Sends</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'leads' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+              <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+                <div style={{ position: 'relative', flex: '1 1 280px' }}>
+                  <span style={{ 
+                    position: 'absolute', 
+                    left: '16px', 
+                    top: '50%', 
+                    transform: 'translateY(-50%)', 
+                    fontSize: '14px', 
+                    opacity: 0.6 
+                  }}>🔍</span>
+                  <input
+                    type="text" 
+                    placeholder="Search by name, email, or website..."
+                    value={searchQuery} 
+                    onChange={e => { setSearchQuery(e.target.value); setPage(1); }}
+                    style={{
+                      width: '100%',
+                      padding: '12px 16px 12px 44px',
+                      borderRadius: '14px',
+                      border: 'var(--border-main)',
+                      background: 'var(--bg-primary)',
+                      fontSize: '14px',
+                      outline: 'none',
+                      color: '#ffffff',
+                      transition: 'all 0.2s ease',
+                    }}
+                  />
+                </div>
+
                 <select
                   value={filterStatus}
                   onChange={e => { setFilterStatus(e.target.value); setPage(1); }}
                   style={{
-                    padding: '8px 12px',
-                    borderRadius: 'var(--radius-md)',
+                    padding: '12px 16px',
+                    borderRadius: '14px',
                     border: 'var(--border-main)',
                     background: 'var(--bg-primary)',
-                    fontSize: 13,
+                    fontSize: '14px',
                     outline: 'none',
                     cursor: 'pointer',
-                    minWidth: 140,
+                    minWidth: '140px',
+                    fontWeight: 600,
+                    color: '#ffffff'
                   }}
                 >
-                  <option value="all">All Statuses</option>
-                  <option value="Pending">Pending</option>
-                  <option value="Messaged">Messaged</option>
+                  <option value="all" style={{ background: '#0f0f0f', color: '#fff' }}>All Status</option>
+                  <option value="Pending" style={{ background: '#0f0f0f', color: '#fff' }}>Pending</option>
+                  <option value="Messaged" style={{ background: '#0f0f0f', color: '#fff' }}>Messaged</option>
                 </select>
 
-                {/* Verified Filter */}
                 <select
                   value={filterVerified}
                   onChange={e => { setFilterVerified(e.target.value); setPage(1); }}
                   style={{
-                    padding: '8px 12px',
-                    borderRadius: 'var(--radius-md)',
+                    padding: '12px 16px',
+                    borderRadius: '14px',
                     border: 'var(--border-main)',
                     background: 'var(--bg-primary)',
-                    fontSize: 13,
+                    fontSize: '14px',
                     outline: 'none',
                     cursor: 'pointer',
-                    minWidth: 140,
+                    minWidth: '140px',
+                    fontWeight: 600,
+                    color: '#ffffff'
                   }}
                 >
-                  <option value="all">All Emails</option>
-                  <option value="verified">Verified Only</option>
-                  <option value="unverified">Unverified</option>
+                  <option value="all" style={{ background: '#0f0f0f', color: '#fff' }}>All Emails</option>
+                  <option value="verified" style={{ background: '#0f0f0f', color: '#fff' }}>Verified Only</option>
+                  <option value="unverified" style={{ background: '#0f0f0f', color: '#fff' }}>Unverified</option>
                 </select>
 
-                {/* Reset Button */}
                 {(searchQuery || filterStatus !== 'all' || filterVerified !== 'all') && (
                   <button
                     onClick={() => {
@@ -238,280 +966,678 @@ export default function MarketingPanel() {
                       setPage(1);
                     }}
                     style={{
-                      padding: '8px 12px',
-                      borderRadius: 'var(--radius-md)',
-                      background: 'var(--bg-tertiary)',
+                      padding: '12px 20px',
+                      borderRadius: '14px',
                       border: 'var(--border-main)',
-                      fontSize: 12,
-                      fontWeight: 600,
-                      color: 'var(--text-muted)',
+                      background: 'var(--bg-tertiary)',
+                      fontSize: '14px',
+                      fontWeight: 700,
+                      color: '#ffffff',
                       cursor: 'pointer',
+                      transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
+                      e.currentTarget.style.transform = 'translateY(-1px)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = 'var(--bg-tertiary)';
+                      e.currentTarget.style.transform = 'translateY(0)';
                     }}
                   >
                     Reset
                   </button>
                 )}
-              </div>
-            </div>
 
-            <div style={{ overflowX: 'auto', border: 'var(--border-main)', borderRadius: 'var(--radius-md)' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                <thead>
-                  <tr style={{ background: 'var(--bg-tertiary)', borderBottom: 'var(--border-main)' }}>
-                    <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Company</th>
-                    <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Email</th>
-                    <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Status</th>
-                    <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Verified</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pagedLeads.map((lead, i) => (
-                    <tr key={i} style={{ borderBottom: 'var(--border-main)', transition: 'background 0.2s ease' }}>
-                      <td style={{ padding: '12px 16px', fontSize: 13, fontWeight: 600 }}>{lead.name || '—'}</td>
-                      <td style={{ padding: '12px 16px', fontSize: 13, color: 'var(--text-muted)' }}>{lead.email || '—'}</td>
-                      <td style={{ padding: '12px 16px' }}>
-                        <span style={{
-                          padding: '2px 8px',
-                          borderRadius: 'var(--radius-sm)',
-                          fontSize: 11,
-                          fontWeight: 600,
-                          background: lead.ACTION ? 'rgba(37, 99, 235, 0.1)' : 'rgba(148, 163, 184, 0.1)',
-                          color: lead.ACTION ? 'var(--color-accent-blue)' : 'var(--text-dimmed)',
-                          border: '1px solid currentColor'
-                        }}>
-                          {lead.ACTION || 'Pending'}
-                        </span>
-                      </td>
-                      <td style={{ padding: '12px 16px' }}>
-                        {lead.email_verified === 'true' ? (
-                          <span style={{ color: 'var(--color-accent-mint)', fontSize: 12, fontWeight: 700 }}>✓ Verified</span>
-                        ) : (
-                          <span style={{ color: 'var(--text-dimmed)', fontSize: 12 }}>—</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Pagination */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 16 }}>
-              <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                Showing {((page - 1) * pageSize) + 1}–{Math.min(page * pageSize, filteredLeads.length)} of {filteredLeads.length} leads
-              </span>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button 
-                  onClick={() => setPage(p => Math.max(1, p - 1))} 
-                  disabled={page === 1}
-                  style={{ padding: '6px 12px', borderRadius: 'var(--radius-md)', border: 'var(--border-main)', background: 'var(--bg-secondary)', fontSize: 12, cursor: page === 1 ? 'not-allowed' : 'pointer' }}
-                >
-                  Prev
-                </button>
-                <button 
-                  onClick={() => setPage(p => Math.min(totalPages, p + 1))} 
-                  disabled={page === totalPages}
-                  style={{ padding: '6px 12px', borderRadius: 'var(--radius-md)', border: 'var(--border-main)', background: 'var(--bg-secondary)', fontSize: 12, cursor: page === totalPages ? 'not-allowed' : 'pointer' }}
-                >
-                  Next
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Tracking Section */}
-          <div className="glass-panel" style={{ padding: 24 }}>
-            <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 16 }}>Live Delivery Tracking</h2>
-            <div style={{ 
-              maxHeight: 300, 
-              overflowY: 'auto',
-              border: 'var(--border-main)',
-              borderRadius: 'var(--radius-md)',
-              background: 'var(--bg-primary)',
-            }}>
-              {logs.length === 0 ? (
-                <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-dimmed)', fontSize: 14 }}>
-                  No messages sent yet. Logs will appear here in real-time.
+                <div style={{ 
+                  padding: '10px 16px', 
+                  background: '#ffffff', 
+                  borderRadius: '14px', 
+                  color: '#000000', 
+                  fontSize: '13px', 
+                  fontWeight: 700 
+                }}>
+                  {filteredLeads.length.toLocaleString()} Leads
                 </div>
-              ) : (
+              </div>
+
+              <div style={{ 
+                overflowX: 'auto', 
+                border: 'var(--border-main)', 
+                borderRadius: '18px', 
+                background: 'var(--bg-primary)',
+                boxShadow: 'var(--shadow-sm)'
+              }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
-                    <tr style={{ background: 'var(--bg-tertiary)', borderBottom: 'var(--border-main)' }}>
-                      <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Timestamp</th>
-                      <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Lead Email</th>
-                      <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Sent To</th>
-                      <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: 11, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Status</th>
+                    <tr style={{ 
+                      background: 'var(--bg-tertiary)', 
+                      borderBottom: 'var(--border-main)' 
+                    }}>
+                      <th style={{ 
+                        padding: '16px 18px', 
+                        textAlign: 'left', 
+                        fontSize: '12px', 
+                        fontWeight: 800, 
+                        color: 'var(--text-muted)', 
+                        textTransform: 'uppercase', 
+                        letterSpacing: '0.05em',
+                        fontFamily: "'Inter', sans-serif"
+                      }}>
+                        Company
+                      </th>
+                      <th style={{ 
+                        padding: '16px 18px', 
+                        textAlign: 'left', 
+                        fontSize: '12px', 
+                        fontWeight: 800, 
+                        color: 'var(--text-muted)', 
+                        textTransform: 'uppercase', 
+                        letterSpacing: '0.05em',
+                        fontFamily: "'Inter', sans-serif"
+                      }}>
+                        Email
+                      </th>
+                      <th style={{ 
+                        padding: '16px 18px', 
+                        textAlign: 'left', 
+                        fontSize: '12px', 
+                        fontWeight: 800, 
+                        color: 'var(--text-muted)', 
+                        textTransform: 'uppercase', 
+                        letterSpacing: '0.05em',
+                        fontFamily: "'Inter', sans-serif"
+                      }}>
+                        Status
+                      </th>
+                      <th style={{ 
+                        padding: '16px 18px', 
+                        textAlign: 'left', 
+                        fontSize: '12px', 
+                        fontWeight: 800, 
+                        color: 'var(--text-muted)', 
+                        textTransform: 'uppercase', 
+                        letterSpacing: '0.05em',
+                        fontFamily: "'Inter', sans-serif"
+                      }}>
+                        Verified
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
-                    {logs.map((log: any, i) => (
-                      <tr key={i} style={{ borderBottom: 'var(--border-main)' }}>
-                        <td style={{ padding: '12px 16px', fontSize: 13, color: 'var(--text-dimmed)' }}>{log.timestamp}</td>
-                        <td style={{ padding: '12px 16px', fontSize: 13, fontWeight: 600 }}>{log.email}</td>
-                        <td style={{ padding: '12px 16px', fontSize: 12, color: log.recipient === log.email ? 'var(--text-muted)' : 'var(--color-accent-amber)', fontWeight: 500 }}>
-                          {log.recipient || '—'}
-                          {log.recipient !== log.email && log.recipient && (
-                            <span style={{ fontSize: 10, display: 'block', opacity: 0.7 }}>(Sandbox Redirect)</span>
-                          )}
+                    {pagedLeads.map((lead, i) => (
+                      <tr 
+                        key={i} 
+                        style={{ 
+                          borderBottom: 'var(--border-main)', 
+                          transition: 'all 0.2s ease', 
+                          background: i % 2 === 0 ? 'transparent' : 'var(--bg-tertiary)'
+                        }}
+                        onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)'}
+                        onMouseLeave={(e) => e.currentTarget.style.background = i % 2 === 0 ? 'transparent' : 'var(--bg-tertiary)'}
+                      >
+                        <td style={{ 
+                          padding: '14px 18px', 
+                          fontSize: '14px', 
+                          fontWeight: 600, 
+                          color: '#ffffff',
+                          fontFamily: "'Inter', sans-serif"
+                        }}>
+                          {lead.name || '—'}
                         </td>
-                        <td style={{ padding: '12px 16px' }}>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                            <span style={{
-                              padding: '4px 8px',
-                              borderRadius: 'var(--radius-sm)',
-                              fontSize: 11,
-                              fontWeight: 700,
-                              width: 'fit-content',
-                              background: log.status === 'sent' ? 'rgba(5, 150, 105, 0.1)' : log.status === 'skipped' ? 'rgba(217, 119, 6, 0.1)' : 'rgba(225, 29, 72, 0.1)',
-                              color: log.status === 'sent' ? 'var(--color-accent-mint)' : log.status === 'skipped' ? 'var(--color-accent-amber)' : 'var(--color-accent-rose)',
+                        <td style={{ 
+                          padding: '14px 18px', 
+                          fontSize: '14px', 
+                          color: 'var(--text-muted)', 
+                          fontWeight: 500,
+                          fontFamily: "'Inter', sans-serif"
+                        }}>
+                          {lead.email || '—'}
+                        </td>
+                        <td style={{ padding: '14px 18px' }}>
+                          <span style={{
+                            display: 'inline-block',
+                            padding: '6px 12px',
+                            borderRadius: '10px',
+                            fontSize: '12px',
+                            fontWeight: 700,
+                            background: lead.ACTION 
+                              ? 'rgba(255, 255, 255, 0.1)' 
+                              : 'rgba(255, 255, 255, 0.05)',
+                            color: '#ffffff',
+                            border: 'var(--border-main)'
+                          }}>
+                            {lead.ACTION || 'Pending'}
+                          </span>
+                        </td>
+                        <td style={{ padding: '14px 18px' }}>
+                          {lead.email_verified === 'true' ? (
+                            <span style={{ 
+                              color: '#ffffff', 
+                              fontSize: '13px', 
+                              fontWeight: 700, 
+                              display: 'flex', 
+                              alignItems: 'center', 
+                              gap: '6px' 
                             }}>
-                              {log.status.toUpperCase()}
+                              <span style={{ 
+                                width: '8px', 
+                                height: '8px', 
+                                borderRadius: '50%', 
+                                background: '#ffffff'
+                              }} />
+                              Verified
                             </span>
-                            {(log.error || log.reason) && (
-                              <span style={{ fontSize: 11, color: log.status === 'skipped' ? 'var(--text-muted)' : 'var(--color-accent-rose)', fontWeight: 500 }}>
-                                {log.code ? `[${log.code}] ` : ''}{log.error || log.reason}
-                              </span>
-                            )}
-                            {log.messageId && (
-                              <span style={{ fontSize: 10, color: 'var(--text-dimmed)', fontFamily: 'monospace' }}>
-                                ID: {log.messageId.split('-')[0]}...
-                              </span>
-                            )}
-                          </div>
+                          ) : (
+                            <span style={{ 
+                              color: 'var(--text-dimmed)', 
+                              fontSize: '13px', 
+                              fontWeight: 500 
+                            }}>
+                              —
+                            </span>
+                          )}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
+              </div>
+
+              {totalPages > 0 && (
+                <div style={{ 
+                  display: 'flex', 
+                  justifyContent: 'space-between', 
+                  alignItems: 'center', 
+                  padding: '8px 4px' 
+                }}>
+                  <span style={{ 
+                    fontSize: '14px', 
+                    color: 'var(--text-muted)', 
+                    fontWeight: 600,
+                    fontFamily: "'Inter', sans-serif"
+                  }}>
+                    Showing {((page - 1) * 15 + 1)}–{Math.min(page * 15, filteredLeads.length)} of {filteredLeads.length.toLocaleString()} leads
+                  </span>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <button 
+                      onClick={() => setPage(p => Math.max(1, p - 1))} 
+                      disabled={page === 1}
+                      style={{
+                        padding: '10px 18px',
+                        borderRadius: '12px',
+                        border: 'var(--border-main)',
+                        background: page === 1 ? 'var(--bg-tertiary)' : 'var(--bg-secondary)',
+                        fontSize: '14px',
+                        fontWeight: 700,
+                        cursor: page === 1 ? 'not-allowed' : 'pointer',
+                        color: page === 1 ? 'var(--text-dimmed)' : '#ffffff',
+                        transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                      }}
+                      onMouseEnter={(e) => {
+                        if (page !== 1) {
+                          e.currentTarget.style.background = 'rgba(255,255,255,0.12)';
+                          e.currentTarget.style.transform = 'translateY(-1px)';
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        if (page !== 1) {
+                          e.currentTarget.style.background = 'var(--bg-secondary)';
+                          e.currentTarget.style.transform = 'translateY(0)';
+                        }
+                      }}
+                    >
+                      ← Previous
+                    </button>
+                    <button 
+                      onClick={() => setPage(p => Math.min(totalPages, p + 1))} 
+                      disabled={page === totalPages}
+                      style={{
+                        padding: '10px 18px',
+                        borderRadius: '12px',
+                        border: 'var(--border-main)',
+                        background: page === totalPages ? 'var(--bg-tertiary)' : 'var(--bg-secondary)',
+                        fontSize: '14px',
+                        fontWeight: 700,
+                        cursor: page === totalPages ? 'not-allowed' : 'pointer',
+                        color: page === totalPages ? 'var(--text-dimmed)' : '#ffffff',
+                        transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                      }}
+                      onMouseEnter={(e) => {
+                        if (page !== totalPages) {
+                          e.currentTarget.style.background = 'rgba(255,255,255,0.12)';
+                          e.currentTarget.style.transform = 'translateY(-1px)';
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        if (page !== totalPages) {
+                          e.currentTarget.style.background = 'var(--bg-secondary)';
+                          e.currentTarget.style.transform = 'translateY(0)';
+                        }
+                      }}
+                    >
+                      Next →
+                    </button>
+                  </div>
+                </div>
               )}
             </div>
-          </div>
-        </div>
+          )}
 
-        {/* Campaign Control Sidebar */}
-        <div className="glass-panel" style={{ padding: 24, position: 'sticky', top: 100 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-            <h2 style={{ fontSize: 18, fontWeight: 700 }}>Campaign Control</h2>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            {systemStatus && (
+          {activeTab === 'logs' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <div style={{ 
                 display: 'flex', 
-                alignItems: 'center', 
-                gap: 8, 
-                padding: '10px 12px', 
-                borderRadius: 'var(--radius-md)', 
-                fontSize: 12, 
-                fontWeight: 600,
-                background: systemStatus.ok ? 'rgba(5, 150, 105, 0.1)' : 'rgba(225, 29, 72, 0.1)',
-                color: systemStatus.ok ? 'var(--color-accent-mint)' : 'var(--color-accent-rose)',
-                border: `1px solid ${systemStatus.ok ? 'rgba(5, 150, 105, 0.2)' : 'rgba(225, 29, 72, 0.2)'}`
+                gap: '12px', 
+                flexWrap: 'wrap' 
               }}>
-                <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'currentColor' }} />
-                {systemStatus.message}
-              </div>
-            )}
-
-            <div>
-              <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>Subject Line</label>
-              <input 
-                type="text" 
-                value={subject}
-                onChange={e => setSubject(e.target.value)}
-                style={{ width: '100%', padding: '10px', borderRadius: 'var(--radius-md)', border: 'var(--border-main)', background: 'var(--bg-primary)', fontSize: 13, outline: 'none' }}
-              />
-            </div>
-            
-            <div>
-              <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>Email Body (HTML)</label>
-              <textarea 
-                value={body}
-                onChange={e => setBody(e.target.value)}
-                style={{ width: '100%', height: 120, padding: '10px', borderRadius: 'var(--radius-md)', border: 'var(--border-main)', background: 'var(--bg-primary)', fontSize: 13, outline: 'none', resize: 'none' }}
-              />
-            </div>
-
-            <div style={{ 
-              padding: '16px', 
-              background: isSandbox ? 'rgba(217, 119, 6, 0.05)' : 'rgba(225, 29, 72, 0.05)', 
-              borderRadius: 'var(--radius-lg)', 
-              borderWidth: 1,
-              borderStyle: 'solid',
-              borderColor: isSandbox ? 'rgba(217, 119, 6, 0.2)' : 'rgba(225, 29, 72, 0.2)',
-              borderLeftWidth: 4,
-              borderLeftColor: isSandbox ? 'var(--color-accent-amber)' : 'var(--color-accent-rose)'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                <input 
-                  type="checkbox" 
-                  checked={isSandbox} 
-                  onChange={e => setIsSandbox(e.target.checked)} 
-                  id="sandbox-toggle" 
-                  style={{ width: 16, height: 16, cursor: 'pointer' }}
-                />
-                <label htmlFor="sandbox-toggle" style={{ fontSize: 13, fontWeight: 700, color: isSandbox ? 'var(--color-accent-amber)' : 'var(--color-accent-rose)', cursor: 'pointer' }}>
-                  {isSandbox ? 'Safety Sandbox Enabled' : 'DANGER: Production Mode'}
-                </label>
-              </div>
-              <p style={{ fontSize: 11, color: 'var(--text-main)', margin: 0, lineHeight: 1.5, fontWeight: 500 }}>
-                {isSandbox 
-                  ? 'All emails are currently redirected to eshan@nogap.ai. No real leads will be contacted.' 
-                  : 'Emails will be sent to the REAL lead addresses. Use with extreme caution!'}
-              </p>
-              
-              {!isSandbox && (
-                <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid rgba(0,0,0,0.05)' }}>
-                  <p style={{ fontSize: 11, color: 'var(--text-main)', fontWeight: 700, marginBottom: 6 }}>
-                    Gmail Delivery Checklist:
-                  </p>
-                  <ul style={{ margin: 0, paddingLeft: 18, fontSize: 10, color: 'var(--text-muted)', display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    <li>Ensure <code style={{ color: 'var(--color-accent-blue)' }}>mail@comm.nogap.ai</code> is verified in SES</li>
-                    <li>Verify SPF, DKIM, and DMARC records are set in your DNS</li>
-                    <li>Gmail blocks domains without proper authentication records</li>
-                  </ul>
+                <div style={{ 
+                  padding: '12px 18px', 
+                  background: 'rgba(255, 255, 255, 0.1)', 
+                  borderRadius: '14px', 
+                  fontSize: '14px', 
+                  fontWeight: 700, 
+                  color: '#ffffff',
+                  border: 'var(--border-main)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}>
+                  ✓ Sent: {logs.filter((l: any) => l.status === 'sent').length}
                 </div>
-              )}
-            </div>
-
-            {progress && (
-              <div style={{ marginTop: 10 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 700, marginBottom: 6 }}>
-                  <span style={{ color: 'var(--text-main)' }}>Processing Batch...</span>
-                  <span style={{ color: 'var(--color-accent-blue)' }}>{Math.round((progress.current / progress.total) * 100)}%</span>
+                <div style={{ 
+                  padding: '12px 18px', 
+                  background: 'rgba(255, 255, 255, 0.08)', 
+                  borderRadius: '14px', 
+                  fontSize: '14px', 
+                  fontWeight: 700, 
+                  color: '#ffffff',
+                  border: 'var(--border-main)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}>
+                  ⏭ Skipped: {logs.filter((l: any) => l.status === 'skipped').length}
                 </div>
-                <div style={{ height: 6, background: 'var(--bg-tertiary)', borderRadius: 3, overflow: 'hidden', border: 'var(--border-main)' }}>
+                <div style={{ 
+                  padding: '12px 18px', 
+                  background: 'rgba(255, 255, 255, 0.05)', 
+                  borderRadius: '14px', 
+                  fontSize: '14px', 
+                  fontWeight: 700, 
+                  color: '#ffffff',
+                  border: 'var(--border-main)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}>
+                  ✗ Failed: {logs.filter((l: any) => l.status === 'failed').length}
+                </div>
+              </div>
+
+              <div style={{ 
+                maxHeight: '600px', 
+                overflowY: 'auto',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '12px'
+              }}>
+                {logs.length === 0 ? (
                   <div style={{ 
-                    height: '100%', 
-                    width: `${(progress.current / progress.total) * 100}%`, 
-                    background: 'var(--color-accent-blue)',
-                    transition: 'width 0.4s cubic-bezier(0.4, 0, 0.2, 1)'
-                  }} />
-                </div>
-                <p style={{ fontSize: 10, color: 'var(--text-dimmed)', marginTop: 6, textAlign: 'center', fontWeight: 500 }}>
-                  Applying 600ms gap between sends to respect rate limits
-                </p>
+                    padding: '60px 20px', 
+                    textAlign: 'center', 
+                    color: 'var(--text-dimmed)', 
+                    fontSize: '16px', 
+                    fontWeight: 500,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '16px',
+                    alignItems: 'center',
+                    background: 'var(--bg-primary)',
+                    borderRadius: '18px',
+                    border: 'var(--border-main)'
+                  }}>
+                    <div style={{ fontSize: '56px' }}>📭</div>
+                    <p>No messages sent yet. Start your first campaign in the Campaign tab!</p>
+                  </div>
+                ) : (
+                  logs.map((log: any, i) => {
+                    const associatedLead = leads.find(l => l.email === log.email);
+                    return (
+                      <div key={i} style={{
+                        padding: '18px 22px',
+                        borderRadius: '16px',
+                        background: 'var(--bg-primary)',
+                        border: 'var(--border-main)',
+                        display: 'flex',
+                        gap: '16px',
+                        alignItems: 'flex-start',
+                        transition: 'all 0.2s ease',
+                        boxShadow: 'var(--shadow-sm)'
+                      }}>
+                        <div style={{
+                          width: '44px',
+                          height: '44px',
+                          borderRadius: '14px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '20px',
+                          flexShrink: 0,
+                          background: log.status === 'sent' 
+                            ? 'rgba(255, 255, 255, 0.1)' 
+                            : log.status === 'skipped' 
+                              ? 'rgba(255, 255, 255, 0.08)' 
+                              : 'rgba(255, 255, 255, 0.05)'
+                        }}>
+                          {log.status === 'sent' ? '✓' : log.status === 'skipped' ? '⏭' : '✗'}
+                        </div>
+                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                          <div style={{ 
+                            display: 'flex', 
+                            justifyContent: 'space-between', 
+                            alignItems: 'flex-start', 
+                            gap: '12px',
+                            flexWrap: 'wrap'
+                          }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                              <span style={{ 
+                                fontSize: '15px', 
+                                fontWeight: 800, 
+                                color: '#ffffff',
+                                fontFamily: "'Inter', sans-serif"
+                              }}>
+                                {associatedLead?.name || log.email}
+                              </span>
+                              <span style={{ 
+                                fontSize: '13px', 
+                                fontWeight: 600, 
+                                color: 'var(--text-muted)',
+                                fontFamily: "'Inter', sans-serif"
+                              }}>
+                                {log.email}
+                              </span>
+                            </div>
+                            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                              <span style={{
+                                fontSize: '12px',
+                                fontWeight: 800,
+                                textTransform: 'uppercase',
+                                letterSpacing: '0.5px',
+                                padding: '6px 12px',
+                                borderRadius: '10px',
+                                background: log.status === 'sent' 
+                                  ? 'rgba(255, 255, 255, 0.1)' 
+                                  : log.status === 'skipped' 
+                                    ? 'rgba(255, 255, 255, 0.08)' 
+                                    : 'rgba(255, 255, 255, 0.05)',
+                                color: '#ffffff',
+                                border: 'var(--border-main)'
+                              }}>
+                                {log.status}
+                              </span>
+                              {log.trackingId && clicks.some(c => c.id === log.trackingId) && (
+                                <span style={{
+                                  fontSize: '12px',
+                                  fontWeight: 800,
+                                  textTransform: 'uppercase',
+                                  letterSpacing: '0.5px',
+                                  padding: '6px 12px',
+                                  borderRadius: '10px',
+                                  background: 'rgba(255, 255, 255, 0.12)',
+                                  color: '#ffffff',
+                                  border: 'var(--border-main)',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: '6px'
+                                }}>
+                                  🔗 Clicked
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <div style={{ 
+                            fontSize: '14px', 
+                            color: 'var(--text-muted)', 
+                            display: 'flex', 
+                            gap: '12px', 
+                            flexWrap: 'wrap', 
+                            alignItems: 'center'
+                          }}>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                              <span style={{ fontSize: '13px', opacity: 0.8 }}>📤 To:</span> {log.recipient}
+                              {log.recipient !== log.email && log.recipient && (
+                                <span style={{ 
+                                  fontSize: '11px', 
+                                  padding: '3px 8px', 
+                                  background: 'rgba(255, 255, 255, 0.1)', 
+                                  color: '#ffffff', 
+                                  borderRadius: '6px',
+                                  fontWeight: 700,
+                                  border: 'var(--border-main)'
+                                }}>
+                                  Sandbox
+                                </span>
+                              )}
+                            </span>
+                          </div>
+                          {log.messageId && (
+                            <div style={{ 
+                              fontSize: '12px', 
+                              color: 'var(--text-dimmed)', 
+                              fontFamily: 'monospace' 
+                            }}>
+                              {log.messageId.substring(0, 40)}...
+                            </div>
+                          )}
+                        </div>
+                        <div style={{ 
+                          fontSize: '12px', 
+                          color: 'var(--text-dimmed)', 
+                          whiteSpace: 'nowrap',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '4px',
+                          alignItems: 'flex-end'
+                        }}>
+                          <div style={{ 
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                            fontWeight: 600,
+                            background: 'var(--bg-tertiary)',
+                            padding: '8px 12px',
+                            borderRadius: '10px',
+                            border: 'var(--border-main)'
+                          }}>
+                            <span style={{ fontSize: '13px', opacity: 0.8 }}>🕐</span>
+                            {log.timestamp}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
               </div>
-            )}
+            </div>
+          )}
 
-            <button 
-              onClick={handleSendBatch}
-              disabled={sending || validLeads.length === 0}
-              style={{
-                width: '100%',
-                padding: '14px',
-                borderRadius: 'var(--radius-md)',
-                background: sending ? 'var(--bg-tertiary)' : 'var(--color-primary)',
-                color: '#fff',
-                fontWeight: 700,
-                border: 'none',
-                cursor: sending ? 'not-allowed' : 'pointer',
-                transition: 'all 0.2s ease',
-              }}
-            >
-              {sending ? 'Sending Batch...' : `Send to ${validLeads.length} Leads`}
-            </button>
-          </div>
+          {activeTab === 'clicks' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              <div style={{ 
+                display: 'flex', 
+                gap: '12px', 
+                flexWrap: 'wrap' 
+              }}>
+                <div style={{ 
+                  padding: '12px 18px', 
+                  background: 'rgba(255, 255, 255, 0.1)', 
+                  borderRadius: '14px', 
+                  fontSize: '14px', 
+                  fontWeight: 700, 
+                  color: '#ffffff',
+                  border: 'var(--border-main)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}>
+                  🔗 Total Clicks: {clicks.length}
+                </div>
+                <div style={{ 
+                  padding: '12px 18px', 
+                  background: 'rgba(255, 255, 255, 0.08)', 
+                  borderRadius: '14px', 
+                  fontSize: '14px', 
+                  fontWeight: 700, 
+                  color: '#ffffff',
+                  border: 'var(--border-main)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}>
+                  👤 Unique Clickers: {uniqueClicked}
+                </div>
+              </div>
+
+              <div style={{ 
+                maxHeight: '600px', 
+                overflowY: 'auto',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '12px'
+              }}>
+                {clicks.length === 0 ? (
+                  <div style={{ 
+                    padding: '60px 20px', 
+                    textAlign: 'center', 
+                    color: 'var(--text-dimmed)', 
+                    fontSize: '16px', 
+                    fontWeight: 500,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '16px',
+                    alignItems: 'center',
+                    background: 'var(--bg-primary)',
+                    borderRadius: '18px',
+                    border: 'var(--border-main)'
+                  }}>
+                    <div style={{ fontSize: '56px' }}>🔍</div>
+                    <p>No links clicked yet. Send a campaign in the Campaign tab!</p>
+                  </div>
+                ) : (
+                  clicks.slice().reverse().map((click: any, i) => {
+                    const associatedEmail = logs.find(l => l.trackingId === click.id);
+                    const associatedLead = leads.find(l => l.email === associatedEmail?.email);
+                    return (
+                      <div key={i} style={{
+                        padding: '18px 22px',
+                        borderRadius: '16px',
+                        background: 'var(--bg-primary)',
+                        border: 'var(--border-main)',
+                        display: 'flex',
+                        gap: '16px',
+                        alignItems: 'flex-start',
+                        transition: 'all 0.2s ease',
+                        boxShadow: 'var(--shadow-sm)'
+                      }}>
+                        <div style={{
+                          width: '44px',
+                          height: '44px',
+                          borderRadius: '14px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '20px',
+                          flexShrink: 0,
+                          background: 'rgba(255, 255, 255, 0.1)'
+                        }}>
+                          🔗
+                        </div>
+                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                          <div style={{ 
+                            display: 'flex', 
+                            justifyContent: 'space-between', 
+                            alignItems: 'flex-start', 
+                            gap: '12px',
+                            flexWrap: 'wrap'
+                          }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                              <span style={{ 
+                                fontSize: '15px', 
+                                fontWeight: 800, 
+                                color: '#ffffff',
+                                fontFamily: "'Inter', sans-serif"
+                              }}>
+                                {associatedLead?.name || associatedEmail?.email || 'Unknown recipient'}
+                              </span>
+                              <span style={{ 
+                                fontSize: '13px', 
+                                fontWeight: 600, 
+                                color: 'var(--text-muted)',
+                                fontFamily: "'Inter', sans-serif"
+                              }}>
+                                {associatedEmail?.email || ''}
+                              </span>
+                            </div>
+                          </div>
+                          {click.url && (
+                            <div style={{ 
+                              fontSize: '14px', 
+                              color: 'var(--text-muted)', 
+                              wordBreak: 'break-all',
+                              background: 'var(--bg-tertiary)',
+                              padding: '12px',
+                              borderRadius: '12px',
+                              marginTop: '8px',
+                              border: 'var(--border-main)'
+                            }}>
+                              <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <span style={{ fontSize: '13px', opacity: 0.8 }}>🌐</span>
+                                {click.url}
+                              </span>
+                            </div>
+                          )}
+                          {click.userAgent && (
+                            <div style={{ 
+                              fontSize: '12px', 
+                              color: 'var(--text-dimmed)', 
+                              fontFamily: 'monospace',
+                              marginTop: '6px'
+                            }}>
+                              {click.userAgent.substring(0, 100)}...
+                            </div>
+                          )}
+                        </div>
+                        <div style={{ 
+                          fontSize: '12px', 
+                          color: 'var(--text-dimmed)', 
+                          whiteSpace: 'nowrap',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '4px',
+                          alignItems: 'flex-end'
+                        }}>
+                          <div style={{ 
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                            fontWeight: 600,
+                            background: 'var(--bg-tertiary)',
+                            padding: '8px 12px',
+                            borderRadius: '10px',
+                            border: 'var(--border-main)'
+                          }}>
+                            <span style={{ fontSize: '13px', opacity: 0.8 }}>🕐</span>
+                            {new Date(click.timestamp).toLocaleString()}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

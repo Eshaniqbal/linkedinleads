@@ -1,33 +1,30 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap');
 
 :root {
-  --bg-primary: #F8FAFC;
-  --bg-secondary: #FFFFFF;
-  --bg-tertiary: #F1F5F9;
+  --bg-primary: #050505;
+  --bg-secondary: #0f0f0f;
+  --bg-tertiary: #1a1a1a;
   
-  --border-main: 1px solid #E2E8F0;
-  --border-focus: 1px solid #3B82F6;
+  --border-main: 1px solid #262626;
+  --border-light: 1px solid #333333;
   
-  --color-primary: #1E293B;
-  --color-accent-blue: #2563EB;
-  --color-accent-purple: #7C3AED;
-  --color-accent-mint: #059669;
-  --color-accent-orange: #EA580C;
-  --color-accent-rose: #E11D48;
-  --color-accent-amber: #D97706;
+  --color-primary: #ffffff;
+  --color-accent: #ffffff;
   
-  --text-main: #0F172A;
-  --text-muted: #475569;
-  --text-dimmed: #94A3B8;
+  --text-main: #ffffff;
+  --text-muted: #999999;
+  --text-dimmed: #666666;
 
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
+  --radius-2xl: 24px;
 
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-sm: 0 1px 2px 0 rgb(255, 255, 255, 0.03);
+  --shadow-md: 0 4px 6px -1px rgb(255, 255, 255, 0.05), 0 2px 4px -2px rgb(255, 255, 255, 0.05);
+  --shadow-lg: 0 10px 15px -3px rgb(255, 255, 255, 0.08), 0 4px 6px -4px rgb(255, 255, 255, 0.06);
+  --shadow-xl: 0 20px 25px -5px rgb(255, 255, 255, 0.1), 0 8px 10px -6px rgb(255, 255, 255, 0.1);
 }
 
 * { 
@@ -51,6 +48,20 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Global button styles for consistency */
+button {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: center;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
 /* Modern clean scrollbar */
 ::-webkit-scrollbar { 
   width: 8px; 
@@ -58,16 +69,17 @@ body {
 }
 
 ::-webkit-scrollbar-track { 
-  background: var(--bg-primary); 
+  background: var(--bg-secondary); 
 }
 
 ::-webkit-scrollbar-thumb { 
-  background: var(--text-dimmed); 
+  background: #333333; 
   border-radius: 10px;
+  transition: all 0.2s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover { 
-  background: var(--text-muted); 
+  background: #444444; 
 }
 
 /* Professional panel styling */
@@ -98,4 +110,16 @@ body {
 @keyframes slideUp {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* Pulse animation for subtle effects */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Fade in animation */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
